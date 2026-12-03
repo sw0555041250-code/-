@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f5d73"/><stop offset="1" stop-color="#8fb8c6"/></linearGradient></defs>
+<rect width="512" height="512" rx="96" fill="url(#sky)"/>
+<circle cx="400" cy="108" r="30" fill="#f3d98b" opacity=".9"/>
+<!-- plane arcing into 770 -->
+<path d="M70 190 Q200 70 330 150" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="3 12" stroke-linecap="round" opacity=".9"/>
+<g transform="translate(318 132) rotate(32)"><path d="M0 0 L46 8 L0 16 L6 8Z" fill="#fff"/><path d="M14 8 L-6 -14 L2 -14 L26 8Z M14 8 L-6 30 L2 30 L26 8Z" fill="#fff"/></g>
+<!-- 770 building -->
+<rect x="96" y="232" width="320" height="200" fill="#b5654a"/>
+<rect x="96" y="232" width="320" height="14" fill="#8e4a35"/>
+<path d="M96 232 L256 176 L416 232Z" fill="#9c553d"/>
+<rect x="226" y="196" width="60" height="26" rx="4" fill="#fff6dc"/>
+<text x="256" y="217" font-family="Arial,sans-serif" font-weight="700" font-size="24" text-anchor="middle" fill="#6b3a2a">770</text>
+<g fill="#ffe9a8"><rect x="120" y="262" width="34" height="48" rx="17"/><rect x="178" y="262" width="34" height="48" rx="17"/><rect x="300" y="262" width="34" height="48" rx="17"/><rect x="358" y="262" width="34" height="48" rx="17"/>
+<rect x="120" y="332" width="34" height="48" rx="17"/><rect x="178" y="332" width="34" height="48" rx="17"/><rect x="300" y="332" width="34" height="48" rx="17"/><rect x="358" y="332" width="34" height="48" rx="17"/></g>
+<rect x="236" y="340" width="40" height="92" rx="20" fill="#5b3326"/><rect x="236" y="340" width="40" height="92" rx="20" fill="none" stroke="#ffe9a8" stroke-width="3"/>
+<rect x="76" y="432" width="360" height="22" rx="6" fill="#d8c9a6"/>
+</svg>
