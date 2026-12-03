@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="icon.png"><script src="chat-core.js"></script><title>מסע לרבי – סדר יום ושהות</title>
+<style>
+:root{--bg:#f7f4ec;--card:#fffdf8;--ink:#27363d;--mut:#6c7b82;--ac:#3d6b7a;--ac2:#e3eef1;--gold:#b08a35;--ok:#4f8a5b;--line:#e6dfce;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Serif Hebrew","Frank Ruhl Libre","David Libre",David,"Times New Roman",serif;font-size:17px;line-height:1.55}
+body{padding-bottom:84px;min-height:100vh}
+header{padding:calc(14px + env(safe-area-inset-top)) 16px 10px;background:linear-gradient(180deg,#e8f0f2,var(--bg))}
+h1{margin:0;font-size:22px;font-weight:700;color:var(--ac)}
+.sub{color:var(--mut);font-size:14px}
+.clocks{display:flex;gap:8px;margin-top:6px;font-size:13px;color:var(--mut);flex-wrap:wrap}
+.clocks span{background:#fff8;border:1px solid var(--line);border-radius:20px;padding:1px 10px}
+main{padding:8px 14px;max-width:680px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:10px 0;box-shadow:0 1px 3px #0000000a}
+.card h2{margin:0 0 6px;font-size:18px;color:var(--ac)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+button,.btn{font:inherit;font-size:15px;border:1px solid var(--ac);background:var(--ac);color:#fff;border-radius:12px;padding:6px 14px;cursor:pointer;text-decoration:none;display:inline-block}
+button.g,.btn.g{background:transparent;color:var(--ac)}
+button.s,.btn.s{font-size:13px;padding:3px 10px}
+button.d{border-color:#b55;color:#b55;background:transparent}
+input,textarea,select{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff;color:var(--ink);width:100%}
+textarea{min-height:70px;resize:vertical}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fffdf8f2;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;background:none;border:0;color:var(--mut);border-radius:0;padding:9px 2px 7px;font-size:12px;line-height:1.2}
+nav button b{display:block;font-size:20px}
+nav button.on{color:var(--ac);font-weight:700}
+.slot{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--line)}
+.slot:last-child{border:0}
+.tm{min-width:46px;color:var(--gold);font-size:14px;padding-top:2px;direction:ltr;text-align:center}
+.chk{width:26px;height:26px;border:2px solid var(--ac);border-radius:50%;flex:none;margin-top:1px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;background:#fff}
+.chk.on{background:var(--ok);border-color:var(--ok)}
+.sb{flex:1;min-width:0}
+.sb .t{font-weight:700}
+.sb .d{color:var(--mut);font-size:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{border:1px solid var(--ac);color:var(--ac);border-radius:20px;padding:2px 11px;font-size:14px;cursor:pointer;background:#fff}
+.chip.on{background:var(--ac);color:#fff}
+.bar{height:8px;background:var(--ac2);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.dayn{display:flex;gap:6px;overflow-x:auto;padding:4px 0;scroll-snap-type:x mandatory}
+.dayn button{flex:none;scroll-snap-align:center;min-width:64px;background:#fff;color:var(--ink);border:1px solid var(--line);padding:4px 6px;font-size:13px;line-height:1.25}
+.dayn button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.dayn button.today{box-shadow:0 0 0 2px var(--gold)}
+.tip{background:#fbf3de;border:1px solid #ecd9a3;border-radius:12px;padding:8px 12px;font-size:15px;margin:8px 0}
+.ov{position:fixed;inset:0;background:#000a;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom))}
+.read{white-space:pre-wrap;line-height:1.9;font-size:var(--fs,20px)}
+.msgs{display:flex;flex-direction:column;gap:6px;max-height:48vh;overflow:auto;padding:4px}
+.m{max-width:82%;padding:6px 11px;border-radius:14px;background:#fff;border:1px solid var(--line)}
+.m.me{align-self:flex-start;background:var(--ac2)}
+.m small{display:block;color:var(--mut);font-size:11px}
+.li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.li.done span{text-decoration:line-through;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mut{color:var(--mut);font-size:14px}
+.vs{margin:0 0 18px;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid var(--line)}
+.vh{display:inline-block;background:var(--ac);color:#fff;border-radius:10px;padding:0 10px;font-size:.62em;font-weight:700;margin-bottom:4px}
+.vt{font-weight:700;font-size:1.08em;line-height:2}
+.rs{margin-top:8px;padding:8px 10px;border-right:4px solid var(--gold);background:#fbf3de;border-radius:8px;font-size:.92em;line-height:1.85}
+.rs .rl{display:block;color:var(--gold);font-weight:700;font-size:.78em}
+.rs b{color:#7a5a10}
+.ch{position:sticky;top:0;background:var(--ac);color:#fff;border-radius:12px;padding:6px 12px;margin:14px 0 8px;font-size:.9em;font-weight:700;z-index:1}
+.hl{margin:0 0 .9em;padding:6px 10px;border-radius:10px;background:#fff;border:1px solid var(--line)}
+.hn{display:inline-block;color:var(--gold);font-weight:700;font-size:.72em;margin-left:6px;border:1px solid var(--gold);border-radius:8px;padding:0 7px}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="ttl"><img src="icon.png" width="34" height="34" style="vertical-align:middle;border-radius:8px;margin-left:8px">מסע לרבי</h1>
+  <div class="sub" id="sub"></div>
+  <div class="clocks"><span id="clIL"></span><span id="clNY"></span><span id="cd"></span></div>
+</header>
+<main id="main"></main>
+<nav id="nav"></nav>
+<div id="ovr"></div>
+
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+const h=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a){const v=a[k];if(v===false||v==null)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='value')e.value=v;else e.setAttribute(k,v===true?'':v)}for(const x of c.flat(9))if(x!=null&&x!==false)e.append(x.nodeType?x:document.createTextNode(String(x)));return e};
+const $=s=>document.querySelector(s);
+const heNum=n=>{const O=['','א','ב','ג','ד','ה','ו','ז','ח','ט'],T=['','י','כ','ל','מ','נ','ס','ע','פ','צ'],H=['','ק','ר','ש','ת'];let s='';let x=n;while(x>=400){s+='ת';x-=400}s+=H[Math.floor(x/100)]||'';x%=100;if(x===15)s+='טו';else if(x===16)s+='טז';else{s+=T[Math.floor(x/10)];s+=O[x%10]}return s.length>1?s.slice(0,-1)+'״'+s.slice(-1):s+'׳'};
+const FLAG=()=>{const d=document.createElement('span');d.innerHTML='<svg viewBox="0 0 30 20" width="18" height="12" style="vertical-align:-1px"><rect width="30" height="20" rx="2" fill="#f5c518" stroke="#c9a100"/><path d="M8 14l-1-6 4 3 4-5 4 5 4-3-1 6z" fill="#1f4e9c"/><rect x="8" y="14.5" width="14" height="2" fill="#1f4e9c"/></svg>';return d.firstChild};
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- trip data ---------- */
+const DAYS=[
+ {d:'2026-12-10',wd:'ה׳',he:"ל׳ כסלו · ר״ח",chan:6,parsha:'מקץ',ev:'baruch',note:'יום הנסיעה ✈️. הדלקת נר ז׳ של חנוכה הערב – בדוק מראש איפה ומתי תדליק (בשדה/בטיסה/בבית חב״ד).'},
+ {d:'2026-12-11',wd:'ו׳',he:"א׳ טבת · ר״ח",chan:7,parsha:'מקץ',ev:'sicha',note:'ערב שבת, ר״ח וחנוכה (נר ח׳): מדליקים נרות חנוכה לפני נרות שבת. הכן הכל מבעוד יום.'},
+ {d:'2026-12-12',wd:'שבת',he:"ב׳ טבת · זאת חנוכה",chan:8,parsha:'מקץ',ev:'sicha',note:'שבת קודש – זאת חנוכה. בלי טלפון/אפליקציה; ההתכנסות לקריאה בלבד בשעות ההכנות.'},
+ {d:'2026-12-13',wd:'א׳',he:"ג׳ טבת",chan:0,parsha:'ויגש',ev:'likutei',note:''},
+ {d:'2026-12-14',wd:'ב׳',he:"ד׳ טבת",chan:0,parsha:'ויגש',ev:'likutei',note:''},
+ {d:'2026-12-15',wd:'ג׳',he:"ה׳ טבת",chan:0,parsha:'ויגש',ev:'sicha',note:'ה׳ טבת – 40 שנה להחלטת בית המשפט בעניין הספרים (תשמ״ז). יום להתחזק באהבת הספר ובלימוד.'},
+ {d:'2026-12-16',wd:'ד׳',he:"ו׳ טבת",chan:0,parsha:'ויגש',ev:'likutei',note:''},
+ {d:'2026-12-17',wd:'ה׳',he:"ז׳ טבת",chan:0,parsha:'ויגש',ev:'likutei',note:''},
+ {d:'2026-12-18',wd:'ו׳',he:"ח׳ טבת",chan:0,parsha:'ויגש',ev:'likutei',note:'ערב שבת – הכנות, סידור הדברים, ללמוד פרשה.'},
+ {d:'2026-12-19',wd:'שבת',he:"ט׳ טבת · שבת ויגש",chan:0,parsha:'ויגש',ev:'sicha',note:'שבת קודש. לקראת צום י׳ טבת מחר.'},
+ {d:'2026-12-20',wd:'א׳',he:"י׳ טבת · תענית",chan:0,parsha:'ויחי',ev:'sicha',note:'צום עשרה בטבת + יום חזרה ✈️. התייעץ מראש עם רב/בית חב״ד בנוגע לזמני הצום בטיסה.'}
+];
+const WD=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
+const GEMDAF=['6a','6b','7a','7b','8a','8b'];
+const MORNING=[
+ {k:'yech',t:'יחיינו מיומיים'}, {k:'hemshech',t:'המשך רנ״ט'},{k:'chanuka',t:'מאמר לחנוכה'},{k:'toraho',t:'תורה אור'},{k:'mother',t:'מאמר אחר'}];
+const EVENING=[
+ {k:'likutei',t:'שיחה מליקוטי שיחות'},{k:'patach',t:'מאמר פתח אליהו'},{k:'baruch',t:'מאמר ברוך שעשה ניסים'},{k:'sicha',t:'שיחה ליום (חנוכה/פרשה)'},{k:'other',t:'אחר'}];
+const LINKS={
+ chitas:'https://www.chabad.org/dailystudy/default.asp',
+ chumash:'https://www.chabad.org/dailystudy/torahreading.asp',
+ tehilim:'https://www.chabad.org/dailystudy/tehillim.asp',
+ tanya:'https://www.chabad.org/dailystudy/tanya.asp',
+ rambam:'https://www.chabad.org/dailystudy/rambam.asp',
+ mafteach:'https://www.mafteiach.app/all',
+ sichot:'https://www.mafteiach.app',
+ sefaria:'https://www.sefaria.org',
+ hebrewbooks:'https://hebrewbooks.org'
+};
+const CHECK=[
+ ['מסמכים וכסף',['דרכון בתוקף (6 חודשים לפחות)','ESTA / ויזה – מאושרת ומודפסת','כרטיס טיסה + כרטיס עלייה (להוריד גם לנייד)','ביטוח נסיעות','כרטיס אשראי + מעט דולרים מזומנים','להודיע לבנק על הנסיעה לחו״ל','צילום מסמכים (במייל / ענן / אצל ההורים)','כתובת ומספר טלפון של המקום שבו אתה לן']],
+ ['ציוד',['תפילין (תיק מגן)','ציצית + כיפה רזרבית','סידור, תהילים כיס, תניא קטן','מטען + מטען נייד + מתאם לשקע אמריקאי (120V)','אוזניות','כרית צוואר ומסכת עיניים','בגדי חורף חמים: מעיל, כפפות, צעיף, כובע','נעליים חמות ואטומות','תרופות אישיות','ארוחות כשרות / חטיפים לטיסה','בקבוק מים ריק (למלא אחרי הבידוק)']],
+ ['הכנה רוחנית',['לתת צדקה לפני הנסיעה','לומר תפילת הדרך (ברגע ההמראה / ביציאה מהעיר)','לכתוב פ״נ (בלשונית ״פ״נ״)','לקבל החלטה טובה אחת לנסיעה','לסדר מקום ללימוד קבוע בלוח היום','לבקש ברכה מההורים והמשפחה']],
+ ['בבית לפני שיוצאים',['לסגור מים/חשמל/גז','להשאיר מפתח אצל מישהו','להודיע לישיבה/מקום לימוד','להשאיר מספר חירום לבית','לשלוח הודעה להורים ״יוצא!״ כשמגיעים לשדה']]
+];
+const TIPS=[
+ ['הפרש שעות','ניו יורק = שעון ישראל פחות 7 שעות. הראשון: ישנים בשעות המקומיות מהרגע שעולים למטוס. אור יום בבוקר עוזר מאוד להסתגל.'],
+ ['תפילה בטיסה','מוטב להתפלל בשדה לפני העלייה. אם המטוס ממריא באמצע זמן תפילה – שאל רב איך לנהוג. ציצית ותפילין בתיק יד, לא בתיק שנבדק.'],
+ ['אוכל','להזמין ארוחה כשרה מראש (כמה ימים לפני), ולצרף חטיפים. נטילת ידיים – לקחת כוס חד פעמית.'],
+ ['טלפון','לעבור לחבילת גלישה / eSIM לפני הנסיעה. לשמור את האפליקציה ״ספרייה״ עם קבצים שמורים, כדי ללמוד גם בלי רשת.'],
+ ['שבת בניו יורק','בדוק זמני הדלקה בניו יורק לשבת (נר חנוכה לפני נרות שבת בשישי). שמור ארוחות שבת מראש.'],
+ ['י׳ טבת','צום – שתייה ואוכל לפי הוראת רב. אם הטיסה חוזרת ביום הצום, שאל רב מראש.']
+];
+const TEFILAT='יְהִי רָצוֹן מִלְּפָנֶיךָ ה׳ אֱלֹהֵינוּ וֵאלֹהֵי אֲבוֹתֵינוּ, שֶׁתּוֹלִיכֵנוּ לְשָׁלוֹם וְתַצְעִידֵנוּ לְשָׁלוֹם וְתַדְרִיכֵנוּ לְשָׁלוֹם, וְתִסְמְכֵנוּ לְשָׁלוֹם, וְתַגִּיעֵנוּ לִמְחוֹז חֶפְצֵנוּ לְחַיִּים וּלְשִׂמְחָה וּלְשָׁלוֹם… (המשך הנוסח וחתימה ״שומע תפילה״ – מהסידור)';
+
+/* ---------- state ---------- */
+let S=null, ACC=null, TAB='today', CUR=null;
+const defaultState=()=>({name:'',days:{},check:{},budget:{items:[],total:0,rate:3.3},pans:[],family:{code:''},res:{}, fs:20});
+async function sha(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('wl|'+s));return [...new Uint8Array(b)].map(x=>pad(x.toString(16))).join('').slice(0,24)}catch(e){let x=5381;for(const c of s)x=((x<<5)+x+c.charCodeAt(0))|0;return 'f'+(x>>>0).toString(16)}}
+let saveT=null;
+function save(){ls.set('wl_s_'+ACC,S);clearTimeout(saveT);saveT=setTimeout(syncUp,2500)}
+let DB=null,UID=null;
+async function initCloud(){try{DB=await claude.use('db');const u=await claude.use('user');if(u&&u.id)UID=await u.id()}catch(e){DB=null}
+ if(DB&&UID&&ACC){try{const d=await DB.collection('data/users/'+UID).doc('s_'+ACC).get();const v=d&&(d.data?d.data():d);if(v&&v.json){const r=JSON.parse(v.json);if((r._t||0)>(S._t||0)){S=Object.assign(defaultState(),r);ls.set('wl_s_'+ACC,S);render()}}}catch(e){}}}
+async function syncUp(){if(!(DB&&UID&&ACC))return;try{S._t=Date.now();await DB.collection('data/users/'+UID).doc('s_'+ACC).set({json:JSON.stringify(S)})}catch(e){}}
+
+/* ---------- indexedDB library ---------- */
+const idb={db:null,async open(){if(this.db)return this.db;return this.db=await new Promise((res,rej)=>{const r=indexedDB.open('wl_lib',1);r.onupgradeneeded=()=>r.result.createObjectStore('f',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
+ async tx(m,fn){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('f',m);const r=fn(t.objectStore('f'));t.oncomplete=()=>res(r.result);t.onerror=()=>rej(t.error)})},
+ put(o){return this.tx('readwrite',s=>s.put(o))},get(id){return this.tx('readonly',s=>s.get(id))},del(id){return this.tx('readwrite',s=>s.delete(id))},all(){return this.tx('readonly',s=>s.getAll())}};
+const LIB=()=>ls.get('wl_lib_'+ACC,[]); // meta only
+const setLIB=v=>ls.set('wl_lib_'+ACC,v);
+
+/* ---------- day state ---------- */
+const dayS=d=>S.days[d]||(S.days[d]={done:{},pick:{},note:'',hach:'',gem:null,siman:null});
+function dayIdx(d){return DAYS.findIndex(x=>x.d===d)}
+function defaultSiman(i){return 272+i}
+function defaultDaf(i){return GEMDAF[Math.min(i,GEMDAF.length-1)]}
+const SLOTS=(D,i)=>{const s=dayS(D.d);const dv=s.gem||defaultDaf(i);const sim=s.siman||defaultSiman(i);const sm=heNum(sim).replace('׳','');
+ return [
+ {k:'wake',tm:'06:00',t:'קימה',d:'מודה אני · נטילת ידיים · ברכות השחר'},
+ {k:'hasid',tm:'06:30',t:'חסידות בוקר',pick:'morning'},
+ {k:'shach',tm:'10:00',t:'תפילת שחרית',d:'להתפלל עם הרבי'},
+ {k:'chitas',tm:'11:00',t:'חת״ת ורמב״ם',multi:[['chumash','חומש','chumash'],['tehilim','תהילים','tehilim'],['tanya','תניא','tanya'],['rambam','רמב״ם 3 פרקים','rambam']]},
+ {k:'iyun',tm:'12:15',t:'עיון – גמרא פסחים',d:'דף '+dv.replace('a',' ע״א').replace('b',' ע״ב'),gem:dv},
+ {k:'hal',tm:'13:30',t:'הלכה – סימן '+sm,d:'טור ושולחן ערוך · שולחן ערוך אדמו״ר הזקן ח״ב',hal:sim},
+ ...(D.wd==='ו׳'?[{k:'shn',tm:'14:30',t:'שניים מקרא ואחד תרגום',d:'פרשת '+D.parsha+' – ערב שבת',shn:D.parsha}]:[]),
+ {k:'mincha',tm:'15:15',t:'מנחה'},
+ {k:'eve',tm:'19:00',t:'חסידות ערב',pick:'evening'},
+ {k:'maariv',tm:'20:30',t:'ערבית'},
+ {k:'rep',tm:'21:30',t:'סיכום יום + דיווח להורים',d:'שורה על הרגע הכי טוב היום, והחלטה לבוקר'}
+ ]};
+
+/* ---------- views ---------- */
+function setHead(){const D=DAYS[CUR];$('#sub').textContent=S?('שלום, '+S.name):'';const nt=()=>{const n=new Date();const f=z=>new Intl.DateTimeFormat('he-IL',{hour:'2-digit',minute:'2-digit',timeZone:z,weekday:'short'}).format(n);$('#clIL').replaceChildren(FLAG(),' '+f('Asia/Jerusalem'));$('#clNY').textContent='🗽 '+f('America/New_York')};nt();clearInterval(window._ck);window._ck=setInterval(nt,30000);
+ const t0=new Date('2026-12-10T00:00:00');const days=Math.ceil((t0-new Date())/864e5);$('#cd').textContent=days>0?'עוד '+days+' ימים ליציאה':days===0?'יוצאים היום!':'במסע ✨'}
+function nav(){const T=[['today','🌅','היום'],['lib','📖','ספרייה'],['prep','🧳','הכנות'],['chat','💬','משפחה'],['more','✨','עוד']];const n=$('#nav');n.replaceChildren(...T.map(([k,i,t])=>h('button',{class:TAB===k?'on':'',onclick:()=>{TAB=k;render()}},h('b',{},i),t)))}
+function render(){if(!S){return loginView()}setHead();nav();const m=$('#main');m.replaceChildren();({today:todayView,lib:libView,prep:prepView,chat:chatView,more:moreView}[TAB])(m);window.scrollTo(0,0)}
+
+function loginView(){const m=$('#main');$('#nav').replaceChildren();m.replaceChildren(h('div',{class:'card'},h('h2',{},'ברוך הבא 👋'),h('p',{},'פתח חשבון אישי במכשיר הזה. הנתונים נשמרים על שמך.'),h('input',{id:'ln',placeholder:'שם מלא'}),h('div',{style:'height:8px'}),h('input',{id:'li',inputmode:'numeric',placeholder:'מספר תעודת זהות',maxlength:9}),h('p',{class:'mut'},'תעודת הזהות משמשת רק כמפתח פתיחת החשבון – היא לא נשמרת ולא נשלחת לשום מקום (נשמר רק סימון מוצפן).'),h('button',{onclick:async()=>{const n=$('#ln').value.trim(),i=$('#li').value.replace(/\D/g,'');if(!n||i.length<5)return toast('נא להזין שם ותעודת זהות');ACC=await sha(i);const ex=ls.get('wl_s_'+ACC,null);S=ex||defaultState();S.name=ex?(ex.name||n):n;ls.set('wl_acc',ACC);const all=ls.get('wl_all',{});all[ACC]=S.name;ls.set('wl_all',all);save();pickDay();initCloud();render()}},'כניסה / פתיחת חשבון'),(()=>{const all=ls.get('wl_all',{});const ks=Object.keys(all);return ks.length?h('p',{class:'mut'},'חשבונות במכשיר: '+Object.values(all).join(', ')+' (כדי להיכנס שוב – הזן שוב את התעודה).'):null})()))}
+function pickDay(){const t=ymd(new Date());const i=dayIdx(t);CUR=i>=0?i:(t>DAYS[DAYS.length-1].d?DAYS.length-1:0)}
+function toast(t){const e=h('div',{style:'position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:#27363d;color:#fff;padding:8px 16px;border-radius:20px;z-index:50;font-size:15px'},t);document.body.append(e);setTimeout(()=>e.remove(),2200)}
+function closeOv(){$('#ovr').replaceChildren()}
+function sheet(...c){const o=h('div',{class:'ov',onclick:e=>{if(e.target===o)closeOv()}},h('div',{class:'sheet'},...c));$('#ovr').replaceChildren(o)}
+
+function todayView(m){const D=DAYS[CUR];const st=dayS(D.d);const slots=SLOTS(D,CUR);
+ // day strip
+ const strip=h('div',{class:'dayn'},DAYS.map((x,i)=>h('button',{class:(i===CUR?'on ':'')+(x.d===ymd(new Date())?'today':''),onclick:()=>{CUR=i;render()}},x.wd,h('br'),x.he.split(' · ')[0])));
+ m.append(strip);
+ setTimeout(()=>{const b=strip.querySelector('.on');b&&b.scrollIntoView({inline:'center',block:'nearest'})},30);
+ // progress
+ let total=0,dn=0;slots.forEach(s=>{if(s.multi)s.multi.forEach(x=>{total++;if(st.done[x[0]])dn++});else{total++;if(st.done[s.k])dn++}});
+ m.append(h('div',{class:'card'},h('div',{class:'row'},h('h2',{class:'sp'},'יום '+(CUR+1)+' · '+D.he),h('span',{class:'mut'},dn+'/'+total)),h('div',{class:'bar'},h('i',{style:'width:'+Math.round(dn/total*100)+'%'})),D.note?h('div',{class:'tip'},D.note):null,D.chan?h('div',{class:'mut'},'🕎 חנוכה – יום '+D.chan+' · פרשת השבוע: '+D.parsha):h('div',{class:'mut'},'פרשת השבוע: '+D.parsha)));
+ const card=h('div',{class:'card'});
+ slots.forEach(s=>{
+  const tick=(k)=>h('div',{class:'chk'+(st.done[k]?' on':''),onclick:()=>{st.done[k]=!st.done[k];save();render()}},st.done[k]?'✓':'');
+  if(s.multi){card.append(h('div',{class:'slot'},h('div',{class:'tm'},s.tm),h('div',{class:'sb'},h('div',{class:'t'},s.t),s.multi.map(x=>h('div',{class:'row',style:'margin-top:6px'},tick(x[0]),h('span',{class:'sp'},x[1]),h('button',{class:'s',onclick:()=>openChitas(x[2],D,CUR)},'📖 קרא'))),h('div',{class:'mut',style:'margin-top:4px'},'הטקסט מובנה באפליקציה ופועל בלי רשת. ',ext(LINKS.chitas,'אתר חב״ד – לאימות')),h('div',{class:'row',style:'margin-top:8px'},h('button',{onclick:()=>openBooklet(D)},'📚 קובץ לימוד – דבר מלכות')))));return}
+  const body=h('div',{class:'sb'},h('div',{class:'t'},s.t),s.d?h('div',{class:'d'},s.d):null);
+  if(s.pick){const list=s.pick==='morning'?MORNING:EVENING;if(!st.pick[s.pick]&&s.pick==='evening')st.pick.evening=D.ev;if(!st.pick[s.pick]&&s.pick==='morning')st.pick.morning='yech';const cur=st.pick[s.pick];
+   body.append(h('div',{class:'chips'},list.map(o=>h('span',{class:'chip'+(cur===o.k?' on':''),onclick:()=>{st.pick[s.pick]=o.k;save();render()}},o.t))));
+   if(cur==='toraho'){body.append(h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'s',onclick:()=>openToraOr(D.d)},'📖 תורה אור – קרא')))}
+   if(cur){const hb=h('div',{});body.append(hb);hasidRes(hb,s.pick,cur,D);body.append(srcRow(s.pick,cur,D));const rk=s.pick+':'+cur;body.append(h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'s',onclick:()=>openRes(rk,list.find(o=>o.k===cur).t)},'📖 פתח'),h('button',{class:'s g',onclick:()=>attachSheet(rk,list.find(o=>o.k===cur).t)},'קשר טקסט')))}}
+  if(s.gem){const d=s.gem;body.append(h('div',{class:'chips'},GEMDAF.map(x=>h('span',{class:'chip'+(x===d?' on':''),onclick:()=>{st.gem=x;save();render()}},x.replace('a','ע״א').replace('b','ע״ב')))),h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'s',onclick:()=>showStudy('פסחים '+d,D=>D.gem[d]&&D.gem[d].t)},'גמרא'),h('button',{class:'s',onclick:()=>showStudy('שטיינזלץ – פסחים '+d,D=>D.gem[d]&&D.gem[d].s)},'שטיינזלץ'),h('button',{class:'s g',onclick:()=>showStudy('רש״י – פסחים '+d,D=>D.gem[d]&&D.gem[d].r)},'רש״י'),ext('https://www.sefaria.org/Pesachim.'+d+'?lang=he','ספריא')))}
+  if(s.shn){body.append(h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'s',onclick:()=>openShnayim(s.shn)},'📖 קרא – מקרא ותרגום')))}
+  if(s.hal){const n=s.hal;body.append(h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'s',onclick:()=>showStudy('טור – סימן '+n,D=>D.hal[n]&&D.hal[n].tur)},'טור'),h('button',{class:'s',onclick:()=>showStudy('שו״ע – סימן '+n,D=>D.hal[n]&&D.hal[n].sa)},'שו״ע'),h('button',{class:'s',onclick:()=>showStudy('שו״ע אדה״ז – סימן '+n,D=>D.hal[n]&&D.hal[n].sah)},'שו״ע אדה״ז'),h('button',{class:'s g',onclick:()=>{st.siman=n-1;save();render()}},'◀ קודם'),h('button',{class:'s g',onclick:()=>{st.siman=n+1;save();render()}},'הבא ▶')))}
+  if(s.k==='rep'){body.append(h('textarea',{placeholder:'מה היה הרגע הכי טוב היום?',onchange:e=>{st.note=e.target.value;save()}},st.note||''),h('input',{style:'margin-top:6px',placeholder:'החלטה טובה למחר',value:st.hach||'',onchange:e=>{st.hach=e.target.value;save()}}),h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'s',onclick:()=>{TAB='chat';window._draft=dailyReport(D,st,slots);render()}},'📨 הכן דיווח להורים')))}
+  card.append(h('div',{class:'slot'},h('div',{class:'tm'},s.tm),tick(s.k),body))});
+ m.append(card);
+ m.append(yomanCard(D));
+}
+function dailyReport(D,st,slots){const names=[];slots.forEach(s=>{if(s.multi)s.multi.forEach(x=>{if(st.done[x[0]])names.push(x[1])});else if(st.done[s.k]&&s.k!=='wake'&&s.k!=='rep')names.push(s.t)});return 'שלום! יום '+(CUR+1)+' ('+D.he+') ב״ה.\nהיום: '+(names.join(', ')||'—')+'.'+(st.note?'\nרגע טוב: '+st.note:'')+'\nמתגעגע ♥'}
+
+/* study texts (embedded from Sefaria at build time) */
+let STUDY=null;
+async function study(){if(STUDY)return STUDY;try{STUDY=await (await fetch('study.json')).json()}catch(e){STUDY={gem:{},hal:{}}}return STUDY}
+const flat=x=>Array.isArray(x)?x.flatMap(flat):(x?[String(x)]:[]);
+async function showStudy(title,get){const D=await study();const arr=flat(get(D));
+ if(!arr.length)return toast('הטקסט לא נמצא');
+ const rd=h('div',{class:'read',style:'--fs:'+S.fs+'px'},arr.map(p=>h('p',{style:'margin:0 0 .7em'},p)));
+ sheet(h('div',{class:'row'},h('h2',{class:'sp'},title),h('button',{class:'s g',onclick:()=>{S.fs=Math.max(14,S.fs-2);rd.style.setProperty('--fs',S.fs+'px');save()}},'א−'),h('button',{class:'s g',onclick:()=>{S.fs=Math.min(40,S.fs+2);rd.style.setProperty('--fs',S.fs+'px');save()}},'א+'),h('button',{class:'s',onclick:closeOv},'✕')),rd)}
+const ext=(u,t)=>h('a',{class:'btn s g',href:u,target:'_blank',rel:'noopener'},t);
+function srcRow(pk,ck,D){const L=[];const M=LINKS.sichot;
+ if(pk==='evening'){if(ck==='sicha'||ck==='likutei'){if(D.chan)L.push(['שיחות חנוכה',M+'/all/moadim/chanukah']);if(D.chan===8)L.push(['זאת חנוכה',M+'/all/moadim/zos_chanukah']);if(D.d>='2026-12-10'&&D.d<='2026-12-11')L.push(['ראש חודש טבת',M+'/all/moadim/rosh_chodesh_teves']);if(D.d==='2026-12-15')L.push(['ה׳ טבת',M+'/all/moadim/5_teves']);L.push(['לקוטי שיחות',M+'/likkutei_sichos/by_volume'],['לפי פרשה: '+D.parsha,M+'/all/parshiyos/'+({'מקץ':'miketz','ויגש':'vayigash'}[D.parsha]||'vayigash')])}
+  if(ck==='patach'||ck==='baruch')L.push(['מאמרים – מפתח',M+'/maamorim'],['מאמרים מלוקט',M+'/maamorim?melukat=true']);}
+ if(pk==='morning'){if(ck==='chanuka')L.push(['מאמרי חנוכה',M+'/all/moadim/chanukah']);if(ck==='yudtevet')L.push(['י׳ טבת',M+'/all/moadim/10_tevet']);L.push(['כל המאמרים',M+'/maamorim'])}
+ return L.length?h('div',{class:'row',style:'margin-top:6px'},L.map(x=>ext(x[1],x[0]))):null}
+
+/* chitas inline */
+const JC={};
+async function J(n){if(JC[n])return JC[n];try{JC[n]=await (await fetch(n+'.json')).json()}catch(e){JC[n]=null}return JC[n]}
+const HDAY=[30,1,2,3,4,5,6,7,8,9,10];
+const TEH={1:[1,9],2:[10,17],3:[18,22],4:[23,28],5:[29,34],6:[35,38],7:[39,43],8:[44,48],9:[49,54],10:[55,59],30:[145,150]};
+const heNm=n=>heNum(n).replace('׳','').replace('״','"');
+function readerSheet(title,parts,nav){const rd=h('div',{class:'read',style:'--fs:'+S.fs+'px'},parts.map(p=>p.node?p.node:p.head?h('h3',{style:'margin:.8em 0 .3em;color:var(--ac)'},p.head):h('p',{style:'margin:0 0 .7em'},p.p)));
+ sheet(h('div',{class:'row'},h('h2',{class:'sp'},title),h('button',{class:'s g',onclick:()=>{S.fs=Math.max(14,S.fs-2);rd.style.setProperty('--fs',S.fs+'px');save()}},'א−'),h('button',{class:'s g',onclick:()=>{S.fs=Math.min(40,S.fs+2);rd.style.setProperty('--fs',S.fs+'px');save()}},'א+'),h('button',{class:'s',onclick:closeOv},'✕')),nav||null,rd)}
+async function openChitas(kind,D,i){const iso=D.d;
+ if(kind==='chumash'){const d=await J('chumash');const e=d&&d[iso];if(!e)return toast('הטקסט לא נמצא');const P=[];let lc=null;e.v.forEach(x=>{if(x.c!==lc){lc=x.c;P.push({node:h('div',{class:'ch'},'פרק '+heNm(x.c))})}
+   const rs=x.r.length?h('div',{class:'rs'},h('span',{class:'rl'},'רש״י'),x.r.map(c=>h('div',{style:'margin-bottom:.4em'},c.split('**').map((t,k)=>k%2?h('b',{},t):t)))):null;
+   P.push({node:h('div',{class:'vs'},h('span',{class:'vh'},'פסוק '+heNm(x.v)),h('div',{class:'vt'},x.t),rs)})});
+  return readerSheet(e.t,[{node:h('div',{class:'mut',style:'font-size:14px'},'כל פסוק מודגש, ומתחתיו רש״י עליו (ראשי הדיבורים מודגשים).')},...P])}
+ if(kind==='tehilim'){const d=await J('tehillim');if(!d)return toast('הטקסט לא נמצא');const r=TEH[HDAY[i]];if(!r)return toast('אין חלוקה');const P=[];for(let c=r[0];c<=r[1];c++){P.push({head:'תהילים '+heNm(c)});flat(d[c-1]).forEach(p=>P.push({p}))}return readerSheet('תהילים – יום '+heNm(HDAY[i])+' בחודש',P)}
+ if(kind==='rambam'){const d=await J('rambam');const a=d&&d.days[iso];if(!a||!a.length)return toast('הטקסט לא נמצא');const P=[];a.forEach(c=>{P.push({node:h('div',{class:'ch'},c.t)});flat(c.x).forEach((p,k)=>P.push({node:h('div',{class:'hl'},h('span',{class:'hn'},'הלכה '+heNm(k+1)),p)}))});return readerSheet('רמב״ם – 3 פרקים ליום',P)}
+ if(kind==='tanya')return openTanya(iso)}
+async function openTanya(iso,part,ch){const T=await J('tanya'),R=await J('rambam');if(!T)return toast('הטקסט לא נמצא');const names=Object.keys(T);
+ const RM=['I','II','III','IV','V'];
+ let note='';if(part==null){const t=R&&R.tanya&&R.tanya[iso];if(t&&t.ref){const m=t.ref.match(/Part (I+|IV|V);.* (\d+):(\d+)$/);if(m){part=RM.indexOf(m[1]);ch=+m[2]-1;note='המקטע היומי לפי ספריא: פרק '+heNm(+m[2])+', מפסקה '+m[3]+'. כדאי לאמת מול לוח חב״ד.'}}if(part==null||part<0){part=0;ch=0}}
+ const pn=['ליקוטי אמרים','שער היחוד והאמונה','איגרת התשובה','איגרת הקודש','קונטרס אחרון'];const arr=T[names[part]]||[];ch=Math.max(0,Math.min(ch,arr.length-1));
+ const go=(p,c)=>openTanya(iso,p,c);
+ const nav=h('div',{},h('div',{class:'row'},h('button',{class:'s g',onclick:()=>go(part,ch-1)},'◀ קודם'),h('span',{class:'sp',style:'text-align:center'},pn[part]+' · פרק '+heNm(ch+1)),h('button',{class:'s g',onclick:()=>go(part,ch+1)},'הבא ▶')),h('div',{class:'chips'},names.map((n,k)=>h('span',{class:'chip'+(k===part?' on':''),onclick:()=>go(k,0)},pn[k]))),note?h('div',{class:'tip'},note):null);
+ readerSheet('תניא',flat(arr[ch]).map(p=>({p})),nav)}
+
+/* Torah Or inline */
+const TOP={'2026-12-10':'Miketz','2026-12-11':'Miketz','2026-12-12':'Miketz','2026-12-20':'Vayechi'};
+async function openToraOr(iso,sel){const T=await J('toraor');if(!T)return toast('הטקסט לא נמצא');const keys=Object.keys(T);const k=sel||TOP[iso]||'Vayigash';const d=T[k];
+ const nav=h('div',{class:'chips'},keys.map(x=>h('span',{class:'chip'+(x===k?' on':''),onclick:()=>openToraOr(iso,x)},'פרשת '+T[x].he)));
+ const list=d.x.map((m,i)=>{const arr=flat(m);return {i,arr,t:(arr[0]||'').slice(0,70)+'…',n:arr.length}});
+ sheet(h('div',{class:'row'},h('h2',{class:'sp'},'תורה אור – פרשת '+d.he),h('button',{class:'s',onclick:closeOv},'✕')),nav,h('p',{class:'mut'},'בחר מאמר. '+(k==='Miketz'?'המאמרים לחנוכה נמצאים בפרשת מקץ (בעיקר ״ענין חנוכה״ ו״ת״ר מצות נר חנוכה״).':'')),
+  list.map(m=>h('div',{class:'li',style:'cursor:pointer',onclick:()=>readToraOr(iso,k,m)},h('span',{class:'sp'},(m.i+1)+'. '+m.t),h('span',{class:'mut'},m.n+' פס׳'))))}
+function readToraOr(iso,k,m){readerSheet('תורה אור – '+m.t.slice(0,40),m.arr.map(p=>({node:h('div',{class:'hl'},p)})),h('button',{class:'s g',onclick:()=>openToraOr(iso,k)},'◀ חזרה לרשימה'))}
+
+async function openShnayim(p){const d=await J('shnayim');const vs=d&&d[p];if(!vs)return toast('הטקסט לא נמצא');const P=[{node:h('div',{class:'mut',style:'font-size:14px'},'שניים מקרא – קוראים כל פסוק פעמיים, ואחד תרגום – פעם אחת בתרגום אונקלוס (מתחת לכל פסוק).')}];let lc=null;
+ vs.forEach(x=>{if(x.c!==lc){lc=x.c;P.push({node:h('div',{class:'ch'},'פרק '+heNm(x.c))})}
+  P.push({node:h('div',{class:'vs'},h('span',{class:'vh'},'פסוק '+heNm(x.v)),h('div',{class:'vt'},x.t),h('div',{class:'rs'},h('span',{class:'rl'},'תרגום אונקלוס'),x.o))})});
+ readerSheet('שניים מקרא ואחד תרגום – פרשת '+p,P)}
+/* page-image library (booklets, kuntresim, sichos) */
+const pgU=(p,a,b,w)=>{const r=[];for(let i=a;i<=b;i++)r.push('pg/'+p+'_'+String(i).padStart(w||2,'0')+'.webp');return r};
+const KU={ pitach:{t:'מאמר ״פתח אליהו״ – י״ט כסלו ה׳תשט״ו',p:'m1',n:10},
+ baruch:{t:'מאמר ״ברוך שעשה נסים״ – ש״פ וישב מבה״ח טבת ה׳תשט״ו',p:'m2',n:11},
+ yech:{t:'מאמר ״יחיינו מיומיים״ – ספר המאמרים תרנ״ט (מאמר ב׳)',p:'yy',n:12},
+ s1:{t:'לקוטי שיחות – חנוכה (שבת חנוכה, עמ׳ 180)',p:'s1',n:6},
+ s2:{t:'לקוטי שיחות – פרשת מקץ, שבת חנוכה (עמ׳ 75)',p:'s2',n:8},
+ s3:{t:'לקוטי שיחות – פרשת וישב וחנוכה (עמ׳ 67)',p:'s3',n:8},
+ s4:{t:'לקוטי שיחות – חנוכה (עמ׳ 270)',p:'s4',n:9},
+ s5:{t:'לקוטי שיחות – נר חנוכה ומזוזה (עמ׳ 223)',p:'s5',n:5},
+ a1:{t:'ספר השיחות – השלמות לשיחות ש״פ ויגש, ה׳ טבת ה׳תשמ״ז (עמ׳ 176)',p:'a1',n:11},
+ a2:{t:'ספר השיחות – שיחת יום א׳ פ׳ ויחי, עשרה בטבת: ״יהפך לשמחה״ ה׳תשמ״ז',p:'a2',n:12},
+ a3:{t:'ספר השיחות – ברכת כ״ק אדמו״ר שליט״א, עשרה בטבת ה׳תשמ״ז (עמ׳ 222)',p:'a3',n:1},
+ a4:{t:'ספר השיחות – השלמות לשיחות ש״פ ויגש ה׳תשמ״ז (עמ׳ 209)',p:'a4',n:13},
+ a5:{t:'ספר השיחות – שיחת אור ליום ועש״ק פ׳ ויגש, ח׳ טבת ה׳תשמ״ז (עמ׳ 184)',p:'a5',n:9}};
+const SICH={'2026-12-10':['s3','s5'],'2026-12-11':['s4','s5'],'2026-12-12':['s2','s1'],'2026-12-15':['a1'],'2026-12-16':['a4'],'2026-12-17':['a5'],'2026-12-18':['a5'],'2026-12-19':['a1','a4'],'2026-12-20':['a2','a3']};
+const YO={y1:{t:'יומן ״תשורה״ – טבת תשמ״ז',n:3},y2:{t:'יומן בית חיינו 770 – טבת תשמ״ז',n:11},y3:{t:'ימות המשיח – יומן טבת תשמ״ז',n:14},y4:{t:'יומן תשמ״ז – ״ויהי בארבעים שנה״',n:8},y5:{t:'עלון ״בית חיינו״ – כל חודש טבת תשמ״ז',n:33},y6:{t:'״מגילת ה׳ טבת״ – יומן הימים ההם (הרב יוסף קרסיק)',n:16}};
+const YD={'2026-12-10':{y1:[1,1],y3:[1,1],y4:[1,1]},'2026-12-11':{y1:[1,1],y2:[1,1],y3:[1,2],y4:[1,2]},'2026-12-12':{y1:[1,1],y2:[2,2],y3:[2,2],y4:[2,2]},'2026-12-13':{y1:[1,1],y2:[2,3],y3:[2,3],y4:[2,2]},'2026-12-14':{y1:[1,2],y2:[3,3],y3:[3,3],y4:[2,2]},'2026-12-15':{y6:[1,16],y1:[2,2],y2:[3,4],y3:[3,4],y4:[3,3]},'2026-12-16':{y1:[2,2],y2:[4,5],y3:[4,5],y4:[3,3]},'2026-12-17':{y1:[2,2],y2:[5,5],y3:[5,6],y4:[3,3]},'2026-12-18':{y1:[3,3],y2:[5,5],y3:[7,7],y4:[4,4]},'2026-12-19':{y1:[3,3],y2:[5,5],y3:[7,8],y4:[4,4]},'2026-12-20':{y1:[3,3],y2:[6,6],y3:[8,8],y4:[4,4]}};
+function yomanCard(D){const m=YD[D.d]||{};const L=Object.keys(m).map(k=>{const x=YO[k],r=m[k];return h('div',{class:'li',style:'cursor:pointer',onclick:()=>viewPages(x.t+' – '+D.he,pgU(k,r[0],r[1],2))},h('span',{class:'sp'},x.t),h('span',{class:'mut'},'עמ׳ '+r[0]+(r[1]>r[0]?'–'+r[1]:'')))});
+ L.push(h('div',{class:'li',style:'cursor:pointer',onclick:()=>viewPages(YO.y5.t,pgU('y5',1,YO.y5.n,2))},h('span',{class:'sp'},YO.y5.t),h('span',{class:'mut'},YO.y5.n+' עמ׳')));
+ if(!m.y6)L.push(h('div',{class:'li',style:'cursor:pointer',onclick:()=>viewPages(YO.y6.t,pgU('y6',1,16,2))},h('span',{class:'sp'},YO.y6.t),h('span',{class:'mut'},'16 עמ׳')));
+ return h('div',{class:'card'},h('h2',{},'📜 לפני 40 שנה בדיוק (תשמ״ז)'),h('div',{class:'mut'},'יומנים מאותו תאריך עברי ב־770 – קריאה מעניינת לצד הלימוד.'),L)}
+let BK=null;
+async function bk(){if(!BK)BK=await J('booklet');return BK}
+function viewPages(title,urls,back){let zoom=100;const box=h('div',{style:'overflow:auto;max-height:72vh;background:#fff;border:1px solid var(--line);border-radius:10px'});
+ const imgs=urls.map((u,i)=>h('img',{src:u,loading:'lazy',alt:'עמוד '+(i+1),style:'display:block;width:100%;margin:0 0 6px;background:#fff'}));box.append(...imgs);
+ const setZ=z=>{zoom=Math.max(100,Math.min(300,z));imgs.forEach(im=>im.style.width=zoom+'%')};
+ sheet(h('div',{class:'row'},h('h2',{class:'sp',style:'font-size:16px'},title),h('button',{class:'s g',onclick:()=>setZ(zoom-50)},'−'),h('button',{class:'s g',onclick:()=>setZ(zoom+50)},'+'),h('button',{class:'s',onclick:closeOv},'✕')),back?h('button',{class:'s g',style:'margin:6px 0',onclick:back},'◀ חזרה'):null,h('div',{class:'mut',style:'margin:4px 0'},urls.length+' עמודים · גלול למטה · הגדל באמצעות +'),box)}
+const bkPages=(w,a,b)=>pgU(w,a,b,3);
+async function openBooklet(D){const B=await bk();if(!B)return toast('הקובץ לא נמצא');const wk=Object.keys(B).find(w=>B[w].days[D.d]);
+ if(!wk)return sheet(h('h2',{},'קובץ לימוד'),h('p',{},'עדיין אין קובץ לימוד ליום הזה. כשתקבל את קובץ השבוע הבא – שלח לי ואוסיף אותו.'),h('button',{onclick:closeOv},'סגור'));
+ const W=B[wk],items=W.days[D.d];const back=()=>openBooklet(D);
+ sheet(h('div',{class:'row'},h('h2',{class:'sp'},'📚 '+W.name),h('button',{class:'s',onclick:closeOv},'✕')),
+  h('div',{class:'card'},h('h2',{},'הלימוד של היום – '+D.he),items.map(x=>h('div',{class:'li',style:'cursor:pointer',onclick:()=>viewPages(x.t+' – '+D.he,bkPages(wk,x.a,x.b),back)},h('span',{class:'sp'},x.t),h('span',{class:'mut'},'עמ׳ '+x.a+(x.b>x.a?'–'+x.b:''))))),
+  h('div',{class:'card'},h('h2',{},'חומר לשבוע'),W.secs.map(x=>h('div',{class:'li',style:'cursor:pointer',onclick:()=>viewPages(x.t,bkPages(wk,x.a,x.b),back)},h('span',{class:'sp'},x.t),h('span',{class:'mut'},'עמ׳ '+x.a+(x.b>x.a?'–'+x.b:''))))))}
+function kuBtn(k,back){const x=KU[k];return h('button',{class:'s',onclick:()=>viewPages(x.t,pgU(x.p,1,x.n,2),back)},'📖 '+(k[0]==='s'?x.t.replace('לקוטי שיחות – ',''):k[0]==='a'?x.t.replace('ספר השיחות – ',''):x.t.split(' – ')[0]))}
+async function secBtns(D,keys){const B=await bk();const wk=B&&Object.keys(B).find(w=>B[w].days[D.d]);if(!wk)return [];return keys.map(k=>{const x=B[wk].secs.find(y=>y.k===k);return x?h('button',{class:'s',onclick:()=>viewPages(x.t,bkPages(wk,x.a,x.b))},'📖 '+x.t):null}).filter(Boolean)}
+async function hasidRes(box,pk,ck,D){const L=[];
+ if(pk==='morning'){L.push(kuBtn('yech'));if(ck==='hemshech')box.append(h('div',{class:'mut'},'המשך רנ״ט: הקובץ עדיין לא הועלה – כשתשלח אותו אוסיף כאן.'));if(ck==='toraho')L.push(...await secBtns(D,['toraor']));if(ck==='chanuka'){L.push(kuBtn('baruch'));L.push(...await secBtns(D,['maamar']))}}
+ if(pk==='evening'){if(ck==='patach')L.push(kuBtn('pitach'));if(ck==='baruch')L.push(kuBtn('baruch'));(SICH[D.d]||[]).forEach(k=>L.push(kuBtn(k)));if(ck==='sicha'||ck==='likutei'){L.push(...await secBtns(D,['ls1','ls2','hisv1','hisv2','hisv3']))}}
+ if(L.length)box.append(h('div',{class:'row',style:'margin-top:6px'},L))}
+
+/* search across embedded texts */
+const NIQ=/[\u0591-\u05C7]/g;const norm=t=>String(t).replace(NIQ,'').replace(/[׳״"'.,:;!?()\[\]\-־–—]/g,' ').replace(/\s+/g,' ').trim();
+let SIDX=null;
+async function buildIdx(){if(SIDX)return SIDX;const I=[];const add=(src,title,arr)=>flat(arr).forEach((t,i)=>{if(t&&t.length>3)I.push({src,title,t,n:norm(t)})});
+ const [st,ch,ra,te,ta,to]=await Promise.all(['study','chumash','rambam','tehillim','tanya','toraor'].map(J));
+ if(st){for(const d in st.gem){add('גמרא','פסחים '+d,st.gem[d].t);add('שטיינזלץ','שטיינזלץ – פסחים '+d,st.gem[d].s);add('רש״י','רש״י – פסחים '+d,st.gem[d].r)}
+  for(const n in st.hal){add('טור','טור – סימן '+n,st.hal[n].tur);add('שו״ע','שו״ע – סימן '+n,st.hal[n].sa);add('שו״ע אדה״ז','שו״ע אדה״ז – סימן '+n,st.hal[n].sah)}}
+ if(ch)for(const d in ch)ch[d].v.forEach(x=>{I.push({src:'חומש',title:'חומש – פרק '+heNm(x.c)+' פסוק '+heNm(x.v),t:x.t,n:norm(x.t)});x.r.forEach(r=>I.push({src:'רש״י',title:'רש״י על פסוק '+heNm(x.c)+':'+heNm(x.v),t:r.replace(/\*\*/g,''),n:norm(r.replace(/\*\*/g,''))}))});
+ if(ra)for(const d in ra.days)ra.days[d].forEach(c=>add('רמב״ם',c.t,c.x));
+ if(te)te.forEach((c,i)=>add('תהילים','תהילים '+heNm(i+1),c));
+ if(ta)for(const p in ta)ta[p].forEach((c,i)=>add('תניא',p.split('; ')[1]+' פרק '+heNm(i+1),c));
+ if(to)for(const p in to)to[p].x.forEach((m,i)=>add('תורה אור','תורה אור פרשת '+to[p].he+' מאמר '+(i+1),m));
+ return SIDX=I}
+function openSearch(q0){const inp=h('input',{placeholder:'חפש מילה או ביטוי (למשל: נר חנוכה, אהבת ישראל)…',value:q0||'',enterkeyhint:'search'}),out=h('div',{});
+ const run=async()=>{const q=norm(inp.value);if(q.length<2)return toast('הקלד לפחות שתי אותיות');out.replaceChildren(h('div',{class:'mut'},'מחפש…'));const I=await buildIdx();const res=[];const words=q.split(' ');
+  for(const x of I){if(words.every(w=>x.n.includes(w))){res.push(x);if(res.length>=80)break}}
+  out.replaceChildren(h('div',{class:'mut',style:'margin:6px 0'},res.length?(res.length>=80?'80 תוצאות ראשונות':res.length+' תוצאות'):'לא נמצא'),...res.map(x=>{const i=x.n.indexOf(words[0]);const raw=x.t.replace(NIQ,'');const sn=raw.length>140?raw.slice(Math.max(0,i-30),i+110):raw;return h('div',{class:'li',style:'cursor:pointer;align-items:flex-start',onclick:()=>readerSheet(x.title,[{node:h('div',{class:'hl'},x.t)}],h('button',{class:'s g',onclick:()=>openSearch(inp.value)},'◀ חזרה לתוצאות'))},h('div',{class:'sb'},h('div',{class:'t',style:'font-size:14px'},x.title),h('div',{class:'d'},sn+'…')))}))};
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter')run()});
+ sheet(h('div',{class:'row'},h('h2',{class:'sp'},'🔎 חיפוש בכל הטקסטים'),h('button',{class:'s',onclick:closeOv},'✕')),h('div',{class:'mut',style:'margin-bottom:6px'},'מחפש בגמרא, שטיינזלץ, רש״י, טור, שולחן ערוך, אדה״ז, חומש, תהילים, רמב״ם, תניא ותורה אור – בלי ניקוד.'),h('div',{class:'row'},inp,h('button',{onclick:run},'חפש')),out);
+ if(q0)run();else setTimeout(()=>inp.focus(),50)}
+
+/* resources */
+async function openRes(key,title){const r=S.res[key];if(r&&r.lib){const meta=LIB().find(x=>x.id===r.lib);if(meta)return readLib(meta)}
+ attachSheet(key,title,true)}
+function attachSheet(key,title,first){const lib=LIB();const ex=S.res[key];
+ sheet(h('h2',{},title),first?h('p',{class:'mut'},'עדיין אין טקסט מקושר לזה. אפשר לבחור מהספרייה, להעלות קובץ מהמכשיר, או לפתוח אתר.'):null,
+  h('div',{class:'card'},h('b',{},'מהספרייה שלי'),lib.length?lib.map(l=>h('div',{class:'li'},h('span',{class:'sp'},l.title),h('button',{class:'s',onclick:()=>{S.res[key]={lib:l.id};save();closeOv();readLib(l)}},'קשר ופתח'))):h('div',{class:'mut'},'הספרייה ריקה.'),ex?h('button',{class:'s d',onclick:()=>{delete S.res[key];save();closeOv()}},'בטל קישור'):null),
+  h('div',{class:'card'},h('b',{},'הוספת טקסט חדש'),addForm(l=>{S.res[key]={lib:l.id};save();closeOv();render()})),
+  h('div',{class:'card'},h('b',{},'חיפוש באתרים'),h('div',{class:'row',style:'margin-top:6px'},h('a',{class:'btn s',href:LINKS.mafteach,target:'_blank',rel:'noopener'},'מפתח'),h('a',{class:'btn s',href:LINKS.hebrewbooks,target:'_blank',rel:'noopener'},'היברו־בוקס'),h('a',{class:'btn s',href:LINKS.sefaria,target:'_blank',rel:'noopener'},'ספריא'),h('a',{class:'btn s',href:LINKS.chitas,target:'_blank',rel:'noopener'},'חב״ד.אורג'))),
+  h('button',{class:'g',onclick:closeOv},'סגור'))}
+function addForm(done){const t=h('input',{placeholder:'כותרת (למשל: מאמר פתח אליהו)'}),x=h('textarea',{placeholder:'הדבק כאן את הטקסט…'}),f=h('input',{type:'file',accept:'.txt,.html,.htm,.pdf,.doc,.docx,text/*,application/pdf'});
+ const saveLib=async(title,kind,data)=>{const id='l'+Date.now();await idb.put({id,kind,data});const L=LIB();const meta={id,title:title||'ללא כותרת',kind,size:(data.size||data.length||0)};L.push(meta);setLIB(L);toast('נשמר בספרייה');done(meta)};
+ return h('div',{},t,h('div',{style:'height:6px'}),x,h('button',{class:'s',style:'margin:6px 0',onclick:async()=>{if(!x.value.trim())return toast('אין טקסט');try{await saveLib(t.value.trim(),'text',x.value)}catch(e){toast('שגיאה בשמירה')}}},'שמור טקסט'),h('div',{class:'mut'},'או קובץ מהמכשיר (txt / html / pdf):'),f,h('button',{class:'s',style:'margin-top:6px',onclick:async()=>{const file=f.files[0];if(!file)return toast('לא נבחר קובץ');try{const n=file.name.toLowerCase();const ttl=t.value.trim()||file.name.replace(/\.[^.]+$/,'');if(n.endsWith('.pdf')||n.endsWith('.doc')||n.endsWith('.docx'))await saveLib(ttl,'blob',file);else{let s=await file.text();if(n.endsWith('.html')||n.endsWith('.htm')){s=new DOMParser().parseFromString(s,'text/html').body.textContent}await saveLib(ttl,'text',s)}}catch(e){toast('שגיאה בקריאת הקובץ')}}},'העלה קובץ'))}
+async function readLib(meta){const r=await idb.get(meta.id);if(!r)return toast('הקובץ לא נמצא');
+ if(r.kind==='blob'){const url=URL.createObjectURL(r.data);sheet(h('h2',{},meta.title),h('p',{},'קובץ PDF/מסמך – נפתח בחלון נפרד:'),h('a',{class:'btn',href:url,target:'_blank',rel:'noopener'},'פתח קובץ'),h('p',{class:'mut'},'אם הקובץ לא נפתח – העתק אותו כטקסט לספרייה.'),h('button',{class:'g',onclick:closeOv},'סגור'));return}
+ const rd=h('div',{class:'read',style:'--fs:'+S.fs+'px'},r.data);
+ sheet(h('div',{class:'row'},h('h2',{class:'sp'},meta.title),h('button',{class:'s g',onclick:()=>{S.fs=Math.max(14,S.fs-2);rd.style.setProperty('--fs',S.fs+'px');save()}},'א−'),h('button',{class:'s g',onclick:()=>{S.fs=Math.min(40,S.fs+2);rd.style.setProperty('--fs',S.fs+'px');save()}},'א+'),h('button',{class:'s',onclick:closeOv},'✕')),rd)}
+
+function libView(m){const L=LIB();
+ m.append(h('div',{class:'card'},h('div',{class:'row'},h('h2',{class:'sp'},'🔎 חיפוש'),h('button',{onclick:()=>openSearch()},'חפש בכל הטקסטים'))),h('div',{class:'card'},h('h2',{},'הספרייה שלי 📖'),h('p',{class:'mut'},'כאן שומרים מאמרים ושיחות כדי ללמוד בלי רשת, גם בטיסה. הקבצים נשמרים במכשיר בלבד. אחר כך מקשרים כל קובץ ללימוד המתאים בלוח היום.'),
+  L.length?L.map(l=>h('div',{class:'li'},h('span',{class:'sp'},(l.kind==='blob'?'📄 ':'📜 ')+l.title),h('button',{class:'s',onclick:()=>readLib(l)},'פתח'),h('button',{class:'s d',onclick:async()=>{await idb.del(l.id);setLIB(LIB().filter(x=>x.id!==l.id));for(const k in S.res)if(S.res[k].lib===l.id)delete S.res[k];save();render()}},'מחק'))):h('div',{class:'mut'},'אין עדיין טקסטים.')),
+ h('div',{class:'card'},h('h2',{},'הוספת טקסט'),addForm(()=>render())),
+ h('div',{class:'card'},h('h2',{},'מאיפה להביא? 🔎'),h('p',{class:'mut'},'האפליקציה לא יכולה למשוך מאמרים מאתרים בעצמה. פתח את האתר, העתק את הטקסט, והדבק כאן:'),h('div',{class:'row'},h('a',{class:'btn s',href:LINKS.mafteach,target:'_blank',rel:'noopener'},'מפתח (שיחות ומאמרים)'),h('a',{class:'btn s',href:LINKS.chitas,target:'_blank',rel:'noopener'},'לימוד יומי – חב״ד.אורג'),h('a',{class:'btn s',href:LINKS.hebrewbooks,target:'_blank',rel:'noopener'},'היברו־בוקס'),h('a',{class:'btn s',href:LINKS.sefaria,target:'_blank',rel:'noopener'},'ספריא')),h('div',{class:'tip'},'הגמרא (פסחים ו׳–ח׳, עם שטיינזלץ ורש״י) וההלכה (טור, שו״ע ושו״ע אדה״ז, סימנים רע״ב–רפ״ב) כבר מובנים באפליקציה ופועלים בלי רשת. את המאמרים (פתח אליהו וברוך שעשה ניסים כבר מובנים; המשך רנ״ט יתווסף) והשיחות מומלץ להעתיק מראש מאתר מפתח (mafteiach.app) ולשמור כאן.'))
+ )}
+
+const TEMIM=[
+ ['הכנה לקראת הנסיעה לרבי',['להתבונן לפני הנסיעה: למה אני נוסע? מה אני רוצה לקחת משם ואיך אשמור על זה כשאחזור.','לקבל על עצמי החלטה אחת מעשית וקבועה (לימוד, תפילה, הנהגה טובה) – ולכתוב אותה.','לסדר פ״נ מסודר: שם ושם האם, ובקשות ברורות – גם עבור ההורים והמשפחה.','לתת צדקה לפני הנסיעה ובימי הנסיעה.','ללמוד מראש כמה שיחות ומאמרים על ענין ההתקשרות והנסיעה לרבי, כדי לבוא מוכן ולא ריק.']],
+ ['שמירה בדרך ובשהות',['תפילה בזמן ובמניין בכל מקום – גם בשדה וגם בטיסה אם אפשר.','שמירת עיניים ואוזניים בנסיעה, בשדה ובעיר – זה זמן של קדושה.','לשמור על סדר הלימוד היומי (חת״ת, רמב״ם, ושיעורים) גם כשהסדר משתנה.','לא לבזבז זמן: מי שנוסע לרבי – כל רגע יקר. לתכנן מראש את סדר היום.','לעזור לחברים, לברך איש את רעהו ולהוסיף באהבת ישראל.']],
+ ['הלכות חנוכה למי שבדרכים',['מדליקים נרות חנוכה בכל מקום שבו לנים. בחור או מי שלא מדליקים עבורו בבית – מדליק במקום מגוריו; נשוי – יש לברר עם רב אם אשתו מדליקה בבית והאם גם הוא מדליק.','בערב שבת: מדליקים נרות חנוכה לפני נרות שבת, ובכמות שמן/נרות שתספיק עד זמן מסוים בליל שבת – לברר מראש.','ב״על הניסים״ בתפילה וברכת המזון ובהלל כל ימי חנוכה. ביום האחרון (זאת חנוכה) – יום סגולה מיוחד.','נרות חנוכה אסור להשתמש לאורם; לא לקחת מהם כי הם קדושים.','מנהג חב״ד: מבצע חנוכה – לעורר ולהדליק עם יהודים נוספים (שטורעם/פרסומי ניסא).','כל פרט שאינו ברור – לשאול רב או בית חב״ד באזור הלינה, זמני ההדלקה והמנהגים במקום.']],
+ ['קריאה והתבוננות לפני הנסיעה',['״היום יום״ של כל יום – ללמוד לפני התפילה.','איגרות קודש: לקרוא כמה מכתבים על ההתקשרות ועל ענין ה׳ תמימים׳.','שיחות על ענין הנסיעה לרבי ושיחות לחנוכה ולי׳ טבת (ראה לשונית ״היום״ וה״ספרייה״).','לשים תחילה מטרה: לצאת חזק יותר בהתקשרות ובקבלת עול, ולא רק ״לראות״.']]];
+function prepView(m){
+ // checklist
+ CHECK.forEach(([g,items],gi)=>{const c=h('div',{class:'card'},h('h2',{},g));items.forEach((t,i)=>{const k=gi+'_'+i;c.append(h('div',{class:'li'+(S.check[k]?' done':'')},h('div',{class:'chk'+(S.check[k]?' on':''),onclick:()=>{S.check[k]=!S.check[k];save();render()}},S.check[k]?'✓':''),h('span',{class:'sp'},t)))});m.append(c)});
+ const all=CHECK.reduce((a,x)=>a+x[1].length,0),dn=Object.values(S.check).filter(Boolean).length;
+ m.prepend(h('div',{class:'card'},h('h2',{},'התקדמות הכנות'),h('div',{class:'bar'},h('i',{style:'width:'+Math.round(dn/all*100)+'%'})),h('div',{class:'mut'},dn+' מתוך '+all)));
+ m.append(h('div',{class:'card'},h('h2',{},'🕯️ לתמים הנוסע לרבי'),h('div',{class:'mut'},'הצעות והכוונה כללית – לא מקור מחייב. בהלכה יש לשאול רב.'),TEMIM.map(([t,l])=>h('details',{style:'margin:8px 0;border-top:1px dashed var(--line);padding-top:6px'},h('summary',{style:'font-weight:700;color:var(--ac);cursor:pointer'},t),l.map(x=>h('div',{style:'margin:6px 0'},'• '+x))))));
+ // budget
+ const B=S.budget;const sum=B.items.reduce((a,x)=>a+Number(x.a||0),0);
+ const lab=h('input',{placeholder:'פריט (טיסה, מונית, אוכל…)'}),amt=h('input',{placeholder:'סכום בדולר',inputmode:'decimal',type:'number'});
+ m.append(h('div',{class:'card'},h('h2',{},'תקציב וכסף 💵'),B.items.map((x,i)=>h('div',{class:'li'},h('span',{class:'sp'},x.l),h('span',{},'$'+x.a),h('button',{class:'s d',onclick:()=>{B.items.splice(i,1);save();render()}},'✕'))),
+  h('div',{class:'grid2',style:'margin-top:8px'},lab,amt),h('button',{class:'s',style:'margin-top:6px',onclick:()=>{if(!lab.value||!amt.value)return;B.items.push({l:lab.value,a:Number(amt.value)});save();render()}},'הוסף הוצאה'),
+  h('div',{class:'row',style:'margin-top:10px'},h('span',{},'תקציב כולל ($):'),h('input',{style:'width:110px',type:'number',value:B.total||'',onchange:e=>{B.total=Number(e.target.value)||0;save();render()}}),h('span',{},'שער ₪:'),h('input',{style:'width:80px',type:'number',step:'0.01',value:B.rate,onchange:e=>{B.rate=Number(e.target.value)||3.3;save();render()}})),
+  h('div',{class:'tip'},'הוצאות: $'+sum.toFixed(0)+' (≈ ₪'+(sum*B.rate).toFixed(0)+')'+(B.total?' · נשאר: $'+(B.total-sum).toFixed(0):''))))}
+
+let chatUnsub=null;
+function chats(){if(!S.chats){S.chats=[];if(S.family&&S.family.code)S.chats.push({name:'אבא',code:S.family.code});S.chatCur=0}return S.chats}
+function newCode(){return Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('')}
+function pairScreen(m,first){const nm=h('input',{placeholder:'שם איש הקשר (אבא / אמא)',value:first?'אבא':''}),cd=h('input',{placeholder:'קוד חיבור שקיבלת',style:'direction:ltr;text-align:center'});
+ m.append(h('div',{class:'card'},h('h2',{},'חיבור חד־פעמי 🔗'),h('p',{},'מחברים פעם אחת – ומאותו רגע השיחה נשמרת וקבועה, כמו בוואטסאפ. כל איש קשר מקבל קוד פרטי משלו, כך ששיחה שלך עם ההורים שלך לא תתערבב עם שיחה של אחרים.'),
+  h('b',{},'1. אני פותח את הקשר:'),h('div',{style:'height:6px'}),nm,h('button',{style:'margin-top:8px',onclick:()=>{const c=newCode();S.chats.push({name:nm.value.trim()||'איש קשר',code:c});S.chatCur=S.chats.length-1;save();render()}},'צור קוד וחבר'),
+  h('p',{class:'mut'},'אחרי היצירה תקבל קוד – שלח אותו לאבא (בהודעה/טלפון). הוא יכניס אותו פעם אחת אצלו.'),
+  h('hr',{style:'border:0;border-top:1px dashed var(--line);margin:12px 0'}),h('b',{},'2. מישהו שלח לי קוד:'),h('div',{style:'height:6px'}),cd,h('div',{style:'height:6px'}),h('input',{id:'cn2',placeholder:'איך לקרוא לו אצלי (למשל: שני)'}),
+  h('button',{style:'margin-top:8px',onclick:()=>{const v=cd.value.trim().toLowerCase().replace(/[^a-z0-9]/g,'');if(v.length<6)return toast('קוד קצר מדי');if(S.chats.some(c=>c.code===v))return toast('כבר מחובר');S.chats.push({name:$('#cn2').value.trim()||'איש קשר',code:v});S.chatCur=S.chats.length-1;save();render()}},'התחבר')))}
+function chatView(m){chats();if(chatUnsub){try{chatUnsub()}catch(e){}chatUnsub=null}
+ if(!S.chats.length||window._addChat){window._addChat=false;return pairScreen(m,!S.chats.length)}
+ const cur=S.chats[Math.min(S.chatCur||0,S.chats.length-1)],code=cur.code;
+ const tabs=h('div',{class:'chips',style:'margin:0 0 8px'},S.chats.map((c,i)=>h('span',{class:'chip'+(c===cur?' on':''),onclick:()=>{S.chatCur=i;save();render()}},c.name)),h('span',{class:'chip',onclick:()=>{window._addChat=true;render()}},'＋'));
+ const box=h('div',{class:'msgs',id:'msgs',style:'max-height:none;height:calc(100vh - 330px);min-height:240px;background:#efe8da;border-radius:12px;padding:8px'});
+ const inp=h('textarea',{id:'cin',rows:'1',style:'min-height:42px;flex:1',placeholder:'כתוב הודעה…',onkeydown:e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();go()}}});
+ const go=()=>{const v=inp.value.trim();if(v){send(v);inp.value=''}};
+ m.append(h('div',{class:'card'},tabs,h('div',{class:'row',style:'margin-bottom:6px'},h('b',{class:'sp'},'💬 '+cur.name),h('button',{class:'s g',onclick:()=>sheet(h('h2',{},'הגדרות שיחה'),h('p',{class:'mut'},'קוד החיבור (לשיתוף פעם אחת):'),h('div',{style:'direction:ltr;font-size:22px;font-weight:700;user-select:all;text-align:center'},code),h('div',{style:'height:8px'}),h('input',{id:'rn',value:cur.name}),h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'s',onclick:()=>{cur.name=$('#rn').value.trim()||cur.name;save();closeOv();render()}},'שמור שם'),h('button',{class:'s d',onclick:()=>{S.chats.splice(S.chats.indexOf(cur),1);S.chatCur=0;save();closeOv();render()}},'נתק שיחה'),h('button',{class:'s g',onclick:closeOv},'סגור')))},'⚙')),
+  box,h('div',{class:'row',style:'margin-top:8px;align-items:flex-end'},inp,h('button',{onclick:go,style:'height:42px'},'שלח')),
+  h('div',{class:'row',style:'margin-top:6px'},[['☀️ בוקר טוב','בוקר טוב! קמתי, מתחיל את היום ♥'],['✈️ הגעתי בשלום','ב״ה הגעתי בשלום!'],['🌙 לילה טוב','לילה טוב, סיימתי את היום ב״ה']].map(([l,t])=>h('button',{class:'s g',onclick:()=>send(t)},l)))));
+ if(window._draft){inp.value=window._draft;window._draft=null}
+ let first=true;
+ chatUnsub=null;const conn=CHAT.open(code,(arr,st)=>{const b=$('#msgs');if(!b)return;const near=b.scrollHeight-b.scrollTop-b.clientHeight<80||first;let last='';const nodes=[];
+  if(st!=='online')nodes.push(h('div',{class:'mut',style:'text-align:center;font-size:12px'},st==='nocrypto'?'הדפדפן לא תומך בצ׳אט מוצפן':'אין חיבור לאינטרנט כרגע – הודעות יישלחו כשיחזור'));
+  arr.forEach(x=>{const d=new Date(x.t),dk=d.toLocaleDateString('he-IL-u-ca-hebrew',{weekday:'long',day:'numeric',month:'long'});if(dk!==last){last=dk;nodes.push(h('div',{style:'align-self:center;background:#fff9;border-radius:10px;padding:1px 12px;font-size:12px;color:var(--mut)'},dk))}
+   const me=x.u===CHAT.dev();nodes.push(h('div',{class:'m'+(me?' me':''),style:'white-space:pre-wrap;'+(me?'background:#d9fdd3':'')},me?null:h('small',{},x.n||''),String(x.x||''),h('small',{style:'text-align:left'},d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})+(me?(x.p?' ⏳':' ✓'):''))))});
+  if(!arr.length)nodes.push(h('div',{class:'mut',style:'text-align:center;padding:24px'},'עדיין אין הודעות. כתוב ״שלום״ 👋'));
+  b.replaceChildren(...nodes);if(near)b.scrollTop=b.scrollHeight;first=false});
+ chatUnsub=()=>conn.close();window._conn=conn}
+async function send(text){chats();const cur=S.chats[S.chatCur||0];if(!cur||!window._conn)return;const ok=await window._conn.send(S.name||'',text);if(!ok)toast('אין חיבור – ההודעה תישלח כשיחזור האינטרנט')}
+
+function moreView(m){
+ m.append(h('div',{class:'card'},h('h2',{},'תפילת הדרך ✈️'),h('div',{class:'read',style:'--fs:19px'},TEFILAT)));
+ m.append(h('div',{class:'card'},h('h2',{},'טיפים למסע'),TIPS.map(([a,b])=>h('div',{style:'margin:8px 0'},h('b',{},a+': '),b))));
+ // pan
+ const nm=h('input',{placeholder:'שם'}),mo=h('input',{placeholder:'שם האם'}),rq=h('input',{placeholder:'בקשה (בריאות, שידוך, פרנסה…)'});
+ m.append(h('div',{class:'card'},h('h2',{},'פ״נ – רשימת בקשות 📝'),h('p',{class:'mut'},'כתוב כאן שמות ובקשות מההורים ומהמשפחה, לצורך כתיבת מכתב.'),S.pans.map((p,i)=>h('div',{class:'li'},h('span',{class:'sp'},p.n+' בן/בת '+p.m+(p.r?' – '+p.r:'')),h('button',{class:'s d',onclick:()=>{S.pans.splice(i,1);save();render()}},'✕'))),h('div',{class:'grid2',style:'margin-top:6px'},nm,mo),h('div',{style:'height:6px'}),rq,h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'s',onclick:()=>{if(!nm.value)return;S.pans.push({n:nm.value,m:mo.value,r:rq.value});save();render()}},'הוסף'),h('button',{class:'s g',onclick:async()=>{const t='לכבוד כ״ק אדמו״ר – '+S.pans.map(p=>p.n+' בן/בת '+p.m+(p.r?' – '+p.r:'')).join('\n');try{await navigator.clipboard.writeText(t);toast('הועתק')}catch(e){sheet(h('div',{class:'read',style:'--fs:18px'},t),h('button',{onclick:closeOv},'סגור'))}}},'העתק רשימה'))));
+ // journal
+ const done=Object.values(S.days).reduce((a,d)=>a+Object.values(d.done||{}).filter(Boolean).length,0);
+ m.append(h('div',{class:'card'},h('h2',{},'יומן המסע 📓'),h('p',{class:'mut'},'סך הכל סימנת '+done+' לימודים ותפילות.'),DAYS.map(D=>{const s=S.days[D.d];return s&&(s.note||s.hach)?h('div',{style:'margin:6px 0'},h('b',{},D.he+': '),s.note||'',s.hach?h('div',{class:'mut'},'החלטה: '+s.hach):null):null})));
+ m.append(h('div',{class:'card'},h('h2',{},'אודות'),h('div',{class:'mut'},'האפליקציה שומרת נתונים על שם החשבון שלך. בחשבון אחר (לוי חביב ואחרים) – פותחים חשבון נפרד עם שם ותעודה משלהם. כל לוח הלימוד אפשר לשנות. אפליקציה קלה: ללא ספריות חיצוניות.'),h('div',{style:'height:8px'}),h('button',{class:'s g',onclick:()=>{ls.set('wl_acc','');S=null;ACC=null;render()}},'החלפת חשבון')))}
+
+/* ---------- boot ---------- */
+(async function(){ACC=ls.get('wl_acc','');if(ACC){const s=ls.get('wl_s_'+ACC,null);if(s){S=Object.assign(defaultState(),s);pickDay()}}render();initCloud()})();
+</script>
+</body>
+</html>
