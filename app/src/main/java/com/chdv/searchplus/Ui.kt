@@ -90,16 +90,21 @@ object Prefs {
 
 /** Colours: calm, high contrast, works well on E-ink too. */
 object Col {
-    val BG = 0xFFFFFFFF.toInt()
-    val TEXT = 0xFF111111.toInt()
-    val SUB = 0xFF5A5A5A.toInt()
-    val LINE = 0xFFD6D6D6.toInt()
-    val CARD = 0xFFF3F4F6.toInt()
-    val ACC = 0xFF1F3A5F.toInt()
-    val ACC_LIGHT = 0xFFE3EAF3.toInt()
-    val GOLD = 0xFFFFD65A.toInt()
-    val HL = 0x77FFC800
-    val RED = 0xFFB00020.toInt()
+    private val ink get() = Prefs.b("eink", false)
+    val BG get() = if (ink) 0xFFFFFFFF.toInt() else 0xFF0B1020.toInt()
+    val TEXT get() = if (ink) 0xFF000000.toInt() else 0xFFEEF1FA.toInt()
+    val SUB get() = if (ink) 0xFF222222.toInt() else 0xFFA8B2CF.toInt()
+    val LINE get() = if (ink) 0xFF000000.toInt() else 0xFF2A3358.toInt()
+    val CARD get() = if (ink) 0xFFFFFFFF.toInt() else 0xFF121A33.toInt()
+    val ACC get() = if (ink) 0xFF000000.toInt() else 0xFFD9B25F.toInt()
+    val ACC_LIGHT get() = if (ink) 0xFFDDDDDD.toInt() else 0xFF1B2547.toInt()
+    val ACC_PRESS get() = if (ink) 0xFF444444.toInt() else 0xFFB98A2E.toInt()
+    val ON_ACC get() = if (ink) 0xFFFFFFFF.toInt() else 0xFF1A1405.toInt()
+    val NOTE get() = if (ink) 0xFFFFFFFF.toInt() else 0xFF1E2444.toInt()
+    val GOLD get() = if (ink) 0xFF000000.toInt() else 0xFFF3D98B.toInt()
+    val HL get() = if (ink) 0x66000000 else 0x66D9B25F
+    val HLBG get() = if (ink) 0xFFBBBBBB.toInt() else 0x66D9B25F
+    val RED get() = if (ink) 0xFF000000.toInt() else 0xFFFF8A8A.toInt()
 }
 
 fun scale(): Float = when (Prefs.s("fontSize", "normal")) {
@@ -143,21 +148,21 @@ const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
 fun LinearLayout.LayoutParams.m(l: Int, t: Int, r: Int, b: Int) = apply { setMargins(l, t, r, b) }
 
 /** Rounded pill button. */
-fun Context.pill(text: String, filled: Boolean = true, onClick: () -> Unit): TextView = label(text, 15f, if (filled) Color.WHITE else Col.ACC, true).apply {
+fun Context.pill(text: String, filled: Boolean = true, onClick: () -> Unit): TextView = label(text, 15f, if (filled) Col.ON_ACC else Col.ACC, true).apply {
     gravity = Gravity.CENTER
     textAlignment = View.TEXT_ALIGNMENT_CENTER
     setPadding(dp(16), dp(10), dp(16), dp(10))
-    background = if (filled) pressBg(Col.ACC, 0xFF0F2540.toInt(), 22) else pressBg(Col.BG, Col.ACC_LIGHT, 22, dp(1.5f), Col.ACC)
+    background = if (filled) pressBg(Col.ACC, Col.ACC_PRESS, 22) else pressBg(Col.BG, Col.ACC_LIGHT, 22, dp(1.5f), Col.ACC)
     isClickable = true
     setOnClickListener { onClick() }
 }
 
 /** Small selectable chip. */
-fun Context.chip(text: String, selected: Boolean, onClick: () -> Unit): TextView = label(text, 14f, if (selected) Color.WHITE else Col.TEXT, selected).apply {
+fun Context.chip(text: String, selected: Boolean, onClick: () -> Unit): TextView = label(text, 14f, if (selected) Col.ON_ACC else Col.TEXT, selected).apply {
     gravity = Gravity.CENTER
     textAlignment = View.TEXT_ALIGNMENT_CENTER
     setPadding(dp(12), dp(7), dp(12), dp(7))
-    background = if (selected) pressBg(Col.ACC, 0xFF0F2540.toInt(), 16) else pressBg(Col.CARD, Col.ACC_LIGHT, 16, dp(1), Col.LINE)
+    background = if (selected) pressBg(Col.ACC, Col.ACC_PRESS, 16) else pressBg(Col.CARD, Col.ACC_LIGHT, 16, dp(1), Col.LINE)
     isClickable = true
     setOnClickListener { onClick() }
 }
