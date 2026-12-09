@@ -135,7 +135,7 @@ class MainActivity : BaseActivity() {
             hint = "מה לחפש? או לחצו 🎤 ודברו"
             setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 18f * scale())
             setTextColor(Col.TEXT)
-            setHintTextColor(0xFF8A8A8A.toInt())
+            setHintTextColor(Col.SUB)
             background = null
             setSingleLine()
             imeOptions = EditorInfo.IME_ACTION_SEARCH
@@ -171,9 +171,9 @@ class MainActivity : BaseActivity() {
         root.addView(crumbs, lp(MATCH, WRAP))
         cats = FlowLayout(this).apply { setPadding(dp(12), dp(6), dp(12), dp(2)) }
         root.addView(cats, lp(MATCH, WRAP))
-        jumpBar = label("", 15.5f, Color.WHITE, true).apply {
+        jumpBar = label("", 15.5f, Col.ON_ACC, true).apply {
             setPadding(dp(14), dp(10), dp(14), dp(10))
-            background = pressBg(Col.ACC, 0xFF0F2540.toInt(), 14)
+            background = pressBg(Col.ACC, Col.ACC_PRESS, 14)
             visibility = View.GONE
         }
         root.addView(jumpBar, lp(MATCH, WRAP).m(dp(12), dp(6), dp(12), 0))
@@ -251,7 +251,7 @@ class MainActivity : BaseActivity() {
         setupCard.removeAllViews()
         val card = vbox().apply {
             setPadding(dp(16), dp(14), dp(16), dp(14))
-            background = roundBg(0xFFFFF7DD.toInt(), dp(14).toFloat(), dp(1), 0xFFE0C060.toInt())
+            background = roundBg(Col.NOTE, dp(14).toFloat(), dp(1), Col.ACC)
         }
         when {
             !Library.hasAccess(this) -> {
@@ -295,14 +295,14 @@ class MainActivity : BaseActivity() {
             setPadding(dp(18), dp(16), dp(18), dp(16))
             background = roundBg(Col.ACC, dp(18).toFloat())
         }
-        hero.addView(label("שלום! מה נלמד היום?", 19f, android.graphics.Color.WHITE, true))
-        val heroStats = label("טוען את נתוני המאגר…", 14f, 0xFFDDE6F2.toInt()).apply { setPadding(0, dp(4), 0, dp(12)) }
+        hero.addView(label("שלום! מה נלמד היום?", 19f, Col.ON_ACC, true))
+        val heroStats = label("טוען את נתוני המאגר…", 14f, Col.ON_ACC).apply { setPadding(0, dp(4), 0, dp(12)) }
         hero.addView(heroStats)
         val quick = hbox()
         fun q(t: String, onClick: () -> Unit) = label(t, 14.5f, Col.ACC, true).apply {
             gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER
             setPadding(dp(6), dp(10), dp(6), dp(10))
-            background = pressBg(android.graphics.Color.WHITE, Col.ACC_LIGHT, 14)
+            background = pressBg(Col.BG, Col.ACC_LIGHT, 14)
             setOnClickListener { onClick() }
         }
         quick.addView(q("📚 עיון") { startActivity(Intent(this, BrowseActivity::class.java)) }, lp(0, WRAP, 1f).m(dp(3), 0, dp(3), 0))
@@ -577,7 +577,7 @@ class MainActivity : BaseActivity() {
             val st = sb.length
             sb.append(s.substring(a + 1, b))
             sb.setSpan(StyleSpan(Typeface.BOLD), st, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            sb.setSpan(BackgroundColorSpan(0xFFFFE9A8.toInt()), st, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            sb.setSpan(BackgroundColorSpan(Col.HLBG), st, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             sb.setSpan(UnderlineSpan(), st, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             i = b + 1
         }
@@ -598,7 +598,7 @@ class MainActivity : BaseActivity() {
                     background = pressBg(Col.BG, Col.ACC_LIGHT, 0)
                     val top = c.hbox()
                     top.addView(c.label("", 16.5f, Col.TEXT, true).apply { id = 1; maxLines = 2 }, lp(0, WRAP, 1f))
-                    top.addView(c.label("", 13.5f, Color.WHITE, true).apply {
+                    top.addView(c.label("", 13.5f, Col.ON_ACC, true).apply {
                         id = 2; setPadding(dp(9), dp(3), dp(9), dp(3)); background = roundBg(Col.ACC, dp(12).toFloat())
                     })
                     addView(top, lp(MATCH, WRAP))
@@ -612,7 +612,7 @@ class MainActivity : BaseActivity() {
                 }
                 3 -> c.vbox().apply {
                     setPadding(dp(16), dp(14), dp(16), dp(14))
-                    background = roundBg(0xFFFFF7DD.toInt(), dp(14).toFloat(), dp(1.5f), 0xFFD8B040.toInt())
+                    background = roundBg(Col.NOTE, dp(14).toFloat(), dp(1.5f), Col.ACC)
                     addView(c.label("💡 התשובה מתוך הספרים שלך", 14f, Col.ACC, true).apply { id = 1 })
                     addView(c.label("", 16.5f, Col.TEXT).apply { id = 2; setPadding(0, dp(6), 0, dp(6)); setLineSpacing(0f, 1.15f) })
                     addView(c.label("", 13.5f, Col.ACC, true).apply { id = 3 })
