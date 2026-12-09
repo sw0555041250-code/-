@@ -147,6 +147,7 @@ class SettingsActivity : BaseActivity() {
             }
         }
         if (ow == "external") toggle("העתקת מילות החיפוש בפתיחה", "כדי להדביק אותן בחיפוש של הקורא ולסמן אותן שם", "copyTerms", true)
+        toggle("מצב מסך דיו (שחור על לבן)", "ניגודיות מלאה, בלי גוונים, ל-BOOX", "eink", false) { recreate() }
         val fs = Prefs.s("fontSize", "normal")
         item("גודל הכתב", mapOf("small" to "קטן", "normal" to "רגיל", "large" to "גדול", "xlarge" to "גדול מאוד")[fs] ?: "רגיל") {
             Sheet.choice(this, "גודל הכתב", listOf("small" to "קטן", "normal" to "רגיל", "large" to "גדול", "xlarge" to "גדול מאוד"), fs) {
