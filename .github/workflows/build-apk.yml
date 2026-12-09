@@ -59,6 +59,17 @@ jobs:
           files: SearchPlus.apk
           make_latest: true
 
+      - name: Publish design preview (pre-release, not latest)
+        if: github.ref == 'refs/heads/searchplus-design'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: searchplus-design-preview
+          name: חיפוש פלוס - גרסת עיצוב חדש (בדיקה)
+          body: גרסת בדיקה של העיצוב החדש (כהה וזהב). לא מחליפה את הגרסה הרגילה.
+          files: SearchPlus.apk
+          prerelease: true
+          make_latest: false
+
       - name: Show compile errors
         if: failure()
         run: |
