@@ -1,6 +1,7 @@
 package com.chdv.searchplus
 
 import android.os.Bundle
+import android.os.Environment
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -40,6 +41,27 @@ class SettingsActivity : BaseActivity() {
         item((if (on) "☑ " else "☐ ") + title, sub) { Prefs.put(key, !on); after(!on); render() }
     }
 
+    private fun exportToOtzar() {
+        toast("מייצא את האינדקס…")
+        bg.execute {
+            try {
+                try { Db.get().writableDatabase.rawQuery("PRAGMA wal_checkpoint(FULL)", null).close() } catch (e: Exception) { }
+                val src = getDatabasePath("index.db")
+                if (!src.exists()) { ui { Sheet.info(this, "אין מה לייצא", "האינדקס עדיין לא נבנה.") }; return@execute }
+                val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "otzar-export")
+                dir.mkdirs()
+                val dst = File(dir, "index.db")
+                src.inputStream().use { i -> dst.outputStream().use { o -> i.copyTo(o, 1 shl 16) } }
+                ui {
+                    Sheet.info(this, "הייצוא הסתיים",
+                        "הקובץ נשמר ב:\nDownload/otzar-export/index.db\n\nבאפליקציית אוצר: הגדרות ← הספרים שלי ← בחר קובץ index.db")
+                }
+            } catch (e: Exception) {
+                ui { Sheet.info(this, "הייצוא נכשל", e.message ?: "") }
+            }
+        }
+    }
+
     private fun render() {
         box.removeAllViews()
 
@@ -65,6 +87,9 @@ class SettingsActivity : BaseActivity() {
             }
         }
         toggle("סדר טקסט לפי מיקום בעמוד", "לספרים שהטקסט שלהם יוצא מבולגן. משפיע על סריקה חדשה", "sortByPosition", false)
+
+        section("אוצר")
+        item("ייצוא הספרייה לאפליקציית אוצר", "מעביר את האינדקס הקיים (בלי סריקה מחדש) לקובץ בתיקיית Download") { exportToOtzar() }
 
         section("סידור המאגר")
         item("ספרים כפולים", "מציאת אותו ספר שנשמר כמה פעמים – לפי התוכן, לא לפי השם") { startActivity(android.content.Intent(this, OrganizeActivity::class.java).putExtra("tab", 0)) }
@@ -147,6 +172,7 @@ class SettingsActivity : BaseActivity() {
             }
         }
         if (ow == "external") toggle("העתקת מילות החיפוש בפתיחה", "כדי להדביק אותן בחיפוש של הקורא ולסמן אותן שם", "copyTerms", true)
+        toggle("מצב מסך דיו (שחור על לבן)", "ניגודיות מלאה, בלי גוונים, ל-BOOX", "eink", false) { recreate() }
         val fs = Prefs.s("fontSize", "normal")
         item("גודל הכתב", mapOf("small" to "קטן", "normal" to "רגיל", "large" to "גדול", "xlarge" to "גדול מאוד")[fs] ?: "רגיל") {
             Sheet.choice(this, "גודל הכתב", listOf("small" to "קטן", "normal" to "רגיל", "large" to "גדול", "xlarge" to "גדול מאוד"), fs) {
