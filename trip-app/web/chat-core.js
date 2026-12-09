@@ -26,12 +26,16 @@ window.CHAT={
   async function start(){
    emit();
    try{K=await derive(code)}catch(e){onUpdate([],'nocrypto');return}
-   const connect=()=>{if(dead)return;es=new EventSource(NT+K.topic+'/sse?since=all');
-    es.onopen=()=>{online=true;emit();flush()};
-    es.onerror=()=>{online=false;emit()};
-    es.onmessage=async ev=>{try{const d=JSON.parse(ev.data);if(d.event&&d.event!=='message')return;const o=await unseal(K.key,d.message);if(o&&o.i&&!(M[o.i]&&!M[o.i].p)){M[o.i]=o;persist();emit()}}catch(e){}}};
+   let seen=0,retry=0,timer=null;
+   const connect=()=>{if(dead)return;try{es&&es.close()}catch(e){}
+    es=new EventSource(NT+K.topic+'/sse?since='+(seen?seen:'all'));
+    es.onopen=()=>{online=true;retry=0;emit();flush()};
+    es.onerror=()=>{online=false;emit();try{es.close()}catch(e){}clearTimeout(timer);timer=setTimeout(connect,Math.min(30000,1500*Math.pow(2,retry++)))};
+    es.onmessage=async ev=>{try{const d=JSON.parse(ev.data);if(d.time)seen=Math.max(seen,d.time-5);if(d.event&&d.event!=='message')return;const o=await unseal(K.key,d.message);if(o&&o.i&&!(M[o.i]&&!M[o.i].p)){M[o.i]=o;persist();emit();if(o.u!==devId()&&window.onChatIncoming)try{window.onChatIncoming(o)}catch(e){}}}catch(e){}}};
    connect();
-   window.addEventListener('online',()=>{flush();if(es&&es.readyState===2)connect()});
+   const wake=()=>{if(document.visibilityState==='visible'){flush();if(!es||es.readyState===2||!online){retry=0;connect()}}};
+   window.addEventListener('online',wake);document.addEventListener('visibilitychange',wake);
+   setInterval(()=>{if(!dead)flush()},15000);
   }
   start();
   return {
