@@ -373,7 +373,9 @@ function prepView(m){
   h('div',{class:'tip'},'הוצאות: $'+sum.toFixed(0)+' (≈ ₪'+(sum*B.rate).toFixed(0)+')'+(B.total?' · נשאר: $'+(B.total-sum).toFixed(0):''))))}
 
 let chatUnsub=null;
-function chats(){if(!S.chats){S.chats=[];if(S.family&&S.family.code)S.chats.push({name:'אבא',code:S.family.code});S.chatCur=0}return S.chats}
+const FIXED_CHATS=[{name:"שניאור א'",code:'0555041250'},{name:'לוי',code:'0537701900'}];
+function chats(){if(!S.chats){S.chats=[];if(S.family&&S.family.code)S.chats.push({name:'אבא',code:S.family.code});S.chatCur=0}
+ FIXED_CHATS.forEach(f=>{if(!S.chats.some(c=>c.code===f.code))S.chats.push({name:f.name,code:f.code})});return S.chats}
 function newCode(){return Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('')}
 function pairScreen(m,first){const nm=h('input',{placeholder:'שם איש הקשר (אבא / אמא)',value:first?'אבא':''}),cd=h('input',{placeholder:'קוד חיבור שקיבלת',style:'direction:ltr;text-align:center'});
  m.append(h('div',{class:'card'},h('h2',{},'חיבור חד־פעמי 🔗'),h('p',{},'מחברים פעם אחת – ומאותו רגע השיחה נשמרת וקבועה, כמו בוואטסאפ. כל איש קשר מקבל קוד פרטי משלו, כך ששיחה שלך עם ההורים שלך לא תתערבב עם שיחה של אחרים.'),
