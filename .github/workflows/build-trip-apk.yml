@@ -14,6 +14,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Normalize uploaded asset names
+        run: |
+          find trip-app -type f -regextype posix-extended -regex '.*/[0-9]+-(ic_launcher|icon)\.png' | while read f; do mv -f "$f" "$(dirname "$f")/$(basename "$f" | sed -E 's/^[0-9]+-//')"; done
+          rm -f trip-app/web/15-chat-core.js
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4

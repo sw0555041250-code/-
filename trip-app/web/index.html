@@ -4,76 +4,151 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="icon.png"><script src="chat-core.js"></script><title>מסע לרבי – סדר יום ושהות</title>
+<meta name="theme-color" content="#1f4e6b">
 <style>
-:root{--bg:#f7f4ec;--card:#fffdf8;--ink:#27363d;--mut:#6c7b82;--ac:#3d6b7a;--ac2:#e3eef1;--gold:#b08a35;--ok:#4f8a5b;--line:#e6dfce;--r:16px}
+:root{--bg:#f4f1ea;--bg2:#ebe6da;--card:#ffffff;--ink:#1f2a33;--mut:#6b7780;--ac:#1f4e6b;--ac2:#e4eef4;--acd:#163a50;--gold:#b8892e;--gold2:#f7edd3;--ok:#3f8a5a;--line:#e7e1d3;--r:20px;--sh:0 1px 2px rgba(20,35,45,.06),0 6px 20px rgba(20,35,45,.06);--ui:"Heebo","Assistant","Rubik",system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Hebrew",sans-serif;--ser:"Frank Ruhl Libre","Noto Serif Hebrew","David Libre",David,"Times New Roman",serif;--navh:68px}
+@media(prefers-color-scheme:dark){:root{--bg:#0f161c;--bg2:#17212a;--card:#18232c;--ink:#e8edf0;--mut:#8fa0ab;--ac:#6fb1d3;--ac2:#1d3140;--acd:#4a93b9;--gold:#e0b25a;--gold2:#2b2616;--ok:#5fb77f;--line:#263540;--sh:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.3)}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Serif Hebrew","Frank Ruhl Libre","David Libre",David,"Times New Roman",serif;font-size:17px;line-height:1.55}
-body{padding-bottom:84px;min-height:100vh}
-header{padding:calc(14px + env(safe-area-inset-top)) 16px 10px;background:linear-gradient(180deg,#e8f0f2,var(--bg))}
-h1{margin:0;font-size:22px;font-weight:700;color:var(--ac)}
-.sub{color:var(--mut);font-size:14px}
-.clocks{display:flex;gap:8px;margin-top:6px;font-size:13px;color:var(--mut);flex-wrap:wrap}
-.clocks span{background:#fff8;border:1px solid var(--line);border-radius:20px;padding:1px 10px}
-main{padding:8px 14px;max-width:680px;margin:auto}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:10px 0;box-shadow:0 1px 3px #0000000a}
-.card h2{margin:0 0 6px;font-size:18px;color:var(--ac)}
+html{scroll-behavior:smooth}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16.5px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body{padding-bottom:calc(var(--navh) + 28px + env(safe-area-inset-bottom));min-height:100vh}
+header{position:relative;padding:calc(18px + env(safe-area-inset-top)) 18px 22px;background:radial-gradient(120% 140% at 100% 0%,#2f7194 0%,#1f4e6b 45%,#12324a 100%);color:#fff;border-radius:0 0 28px 28px;overflow:hidden;box-shadow:0 10px 30px rgba(18,50,74,.25)}
+header:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 12% 120%,rgba(224,178,90,.35),transparent 45%),radial-gradient(circle at 90% -10%,rgba(255,255,255,.18),transparent 40%);pointer-events:none}
+header>*{position:relative}
+h1{margin:0;font-size:25px;font-weight:800;letter-spacing:-.2px;display:flex;align-items:center;gap:10px;color:#fff}
+h1 img{border-radius:11px;box-shadow:0 2px 8px rgba(0,0,0,.3);margin:0!important}
+.sub{color:rgba(255,255,255,.8);font-size:14px;margin-top:2px}
+.clocks{display:flex;gap:8px;margin-top:12px;font-size:13px;color:#fff;flex-wrap:wrap}
+.clocks span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:999px;padding:3px 12px;font-weight:500}
+.clocks #cd{background:linear-gradient(135deg,#e0b25a,#c8932f);border-color:transparent;color:#2a1d04;font-weight:700}
+main{padding:6px 14px 8px;max-width:700px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px;margin:14px 0;box-shadow:var(--sh);animation:up .35s both}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card h2{margin:0 0 8px;font-size:18px;font-weight:700;color:var(--ac)}
+.card h2:not(.sp){display:flex;align-items:center;gap:6px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .sp{flex:1}
-button,.btn{font:inherit;font-size:15px;border:1px solid var(--ac);background:var(--ac);color:#fff;border-radius:12px;padding:6px 14px;cursor:pointer;text-decoration:none;display:inline-block}
-button.g,.btn.g{background:transparent;color:var(--ac)}
-button.s,.btn.s{font-size:13px;padding:3px 10px}
-button.d{border-color:#b55;color:#b55;background:transparent}
-input,textarea,select{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff;color:var(--ink);width:100%}
-textarea{min-height:70px;resize:vertical}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fffdf8f2;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav button{flex:1;background:none;border:0;color:var(--mut);border-radius:0;padding:9px 2px 7px;font-size:12px;line-height:1.2}
-nav button b{display:block;font-size:20px}
-nav button.on{color:var(--ac);font-weight:700}
-.slot{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--line)}
-.slot:last-child{border:0}
-.tm{min-width:46px;color:var(--gold);font-size:14px;padding-top:2px;direction:ltr;text-align:center}
-.chk{width:26px;height:26px;border:2px solid var(--ac);border-radius:50%;flex:none;margin-top:1px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;background:#fff}
-.chk.on{background:var(--ok);border-color:var(--ok)}
+button,.btn{font:inherit;font-weight:600;font-size:15px;border:1px solid var(--ac);background:linear-gradient(180deg,var(--ac),var(--acd));color:#fff;border-radius:14px;padding:9px 18px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s,box-shadow .12s,opacity .12s;box-shadow:0 2px 6px rgba(31,78,107,.25)}
+@media(prefers-color-scheme:dark){button,.btn{color:#0b1a24}}
+button:active,.btn:active{transform:scale(.96)}
+button.g,.btn.g{background:transparent;color:var(--ac);box-shadow:none}
+button.s,.btn.s{font-size:13.5px;padding:6px 13px;border-radius:12px}
+button.d{border-color:#c25b5b;color:#c25b5b;background:transparent;box-shadow:none}
+input,textarea,select{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:14px;padding:11px 14px;background:var(--bg);color:var(--ink);width:100%;outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,textarea:focus{border-color:var(--ac);box-shadow:0 0 0 4px var(--ac2)}
+textarea{min-height:76px;resize:vertical}
+nav{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:12px;right:12px;max-width:520px;margin:auto;height:var(--navh);background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:26px;display:flex;padding:6px;z-index:5;box-shadow:0 8px 30px rgba(15,30,40,.2)}
+nav button{flex:1;background:none;border:0;color:var(--mut);border-radius:20px;padding:4px 2px;font-size:11.5px;font-weight:600;line-height:1.2;box-shadow:none;flex-direction:column;gap:2px;transition:background .2s,color .2s}
+nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--ac);background:var(--ac2)}
+nav button.on svg{stroke-width:2.3}
+.slot{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--line)}
+.slot:last-child{border:0;padding-bottom:2px}
+.slot:first-child{padding-top:2px}
+.tm{min-width:50px;color:var(--gold);font-size:13.5px;font-weight:700;padding-top:3px;direction:ltr;text-align:center;font-variant-numeric:tabular-nums}
+.chk{width:30px;height:30px;border:2px solid var(--ac);border-radius:50%;flex:none;margin-top:0;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;background:var(--card);transition:all .2s cubic-bezier(.3,1.6,.5,1)}
+.chk.on{background:var(--ok);border-color:var(--ok);transform:scale(1.08)}
 .sb{flex:1;min-width:0}
-.sb .t{font-weight:700}
+.sb .t{font-weight:700;font-size:16.5px}
 .sb .d{color:var(--mut);font-size:14px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.chip{border:1px solid var(--ac);color:var(--ac);border-radius:20px;padding:2px 11px;font-size:14px;cursor:pointer;background:#fff}
-.chip.on{background:var(--ac);color:#fff}
-.bar{height:8px;background:var(--ac2);border-radius:8px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
-.dayn{display:flex;gap:6px;overflow-x:auto;padding:4px 0;scroll-snap-type:x mandatory}
-.dayn button{flex:none;scroll-snap-align:center;min-width:64px;background:#fff;color:var(--ink);border:1px solid var(--line);padding:4px 6px;font-size:13px;line-height:1.25}
-.dayn button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{border:1.5px solid var(--line);color:var(--ink);border-radius:999px;padding:4px 13px;font-size:14px;cursor:pointer;background:var(--card);transition:all .15s;font-weight:500}
+.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+@media(prefers-color-scheme:dark){.chip.on{color:#0b1a24}}
+.bar{height:10px;background:var(--ac2);border-radius:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),#7ccf97);border-radius:10px;transition:width .5s cubic-bezier(.3,1,.5,1)}
+.dayn{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 6px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.dayn::-webkit-scrollbar{display:none}
+.dayn button{flex:none;scroll-snap-align:center;min-width:62px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:8px 6px;font-size:12.5px;line-height:1.3;box-shadow:var(--sh);flex-direction:column;font-weight:600}
+.dayn button.on{background:linear-gradient(180deg,var(--ac),var(--acd));color:#fff;border-color:transparent;transform:translateY(-2px)}
+@media(prefers-color-scheme:dark){.dayn button.on{color:#0b1a24}}
 .dayn button.today{box-shadow:0 0 0 2px var(--gold)}
-.tip{background:#fbf3de;border:1px solid #ecd9a3;border-radius:12px;padding:8px 12px;font-size:15px;margin:8px 0}
-.ov{position:fixed;inset:0;background:#000a;z-index:20;display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom))}
-.read{white-space:pre-wrap;line-height:1.9;font-size:var(--fs,20px)}
-.msgs{display:flex;flex-direction:column;gap:6px;max-height:48vh;overflow:auto;padding:4px}
-.m{max-width:82%;padding:6px 11px;border-radius:14px;background:#fff;border:1px solid var(--line)}
-.m.me{align-self:flex-start;background:var(--ac2)}
-.m small{display:block;color:var(--mut);font-size:11px}
-.li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.tip{background:var(--gold2);border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);border-radius:14px;padding:10px 14px;font-size:15px;margin:10px 0}
+.ov{position:fixed;inset:0;background:rgba(8,16,22,.6);backdrop-filter:blur(3px);z-index:20;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.sheet{background:var(--bg);width:100%;max-width:720px;max-height:93vh;overflow:auto;border-radius:28px 28px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));animation:slide .3s cubic-bezier(.2,.9,.3,1)}
+@keyframes slide{from{transform:translateY(60px);opacity:0}}
+.read{white-space:pre-wrap;line-height:1.95;font-size:var(--fs,20px);font-family:var(--ser)}
+.mut{color:var(--mut);font-size:14px}
+.li{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border:0}
 .li.done span{text-decoration:line-through;color:var(--mut)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.mut{color:var(--mut);font-size:14px}
-.vs{margin:0 0 18px;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid var(--line)}
-.vh{display:inline-block;background:var(--ac);color:#fff;border-radius:10px;padding:0 10px;font-size:.62em;font-weight:700;margin-bottom:4px}
-.vt{font-weight:700;font-size:1.08em;line-height:2}
-.rs{margin-top:8px;padding:8px 10px;border-right:4px solid var(--gold);background:#fbf3de;border-radius:8px;font-size:.92em;line-height:1.85}
+.vs{margin:0 0 18px;padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.vh{display:inline-block;background:var(--ac);color:#fff;border-radius:10px;padding:0 10px;font-size:.62em;font-weight:700;margin-bottom:4px;font-family:var(--ui)}
+.vt{font-weight:700;font-size:1.08em;line-height:2;font-family:var(--ser)}
+.rs{margin-top:8px;padding:8px 12px;border-right:4px solid var(--gold);background:var(--gold2);border-radius:10px;font-size:.92em;line-height:1.85}
 .rs .rl{display:block;color:var(--gold);font-weight:700;font-size:.78em}
-.rs b{color:#7a5a10}
-.ch{position:sticky;top:0;background:var(--ac);color:#fff;border-radius:12px;padding:6px 12px;margin:14px 0 8px;font-size:.9em;font-weight:700;z-index:1}
-.hl{margin:0 0 .9em;padding:6px 10px;border-radius:10px;background:#fff;border:1px solid var(--line)}
+.rs b{color:var(--gold)}
+.ch{position:sticky;top:0;background:var(--ac);color:#fff;border-radius:14px;padding:6px 14px;margin:14px 0 8px;font-size:.9em;font-weight:700;z-index:1}
+.hl{margin:0 0 .9em;padding:8px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
 .hn{display:inline-block;color:var(--gold);font-weight:700;font-size:.72em;margin-left:6px;border:1px solid var(--gold);border-radius:8px;padding:0 7px}
+.toast{position:fixed;bottom:calc(var(--navh) + 34px);left:50%;transform:translateX(-50%);background:#1f2a33;color:#fff;padding:10px 20px;border-radius:999px;z-index:50;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.3);animation:up .25s}
+/* ---- chat ---- */
+.chatcard{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.chhead{display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(180deg,var(--ac2),transparent);border-bottom:1px solid var(--line)}
+.av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--gold));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex:none}
+.chname{font-weight:700;font-size:17px;line-height:1.2}
+.chst{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:5px}
+.chst i{width:8px;height:8px;border-radius:50%;background:#bbb;display:inline-block}
+.chst.on i{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 25%,transparent)}
+.ctabs{display:flex;gap:6px;padding:10px 14px 0;overflow-x:auto;scrollbar-width:none}
+.msgs{display:flex;flex-direction:column;gap:4px;overflow:auto;padding:14px 12px;height:calc(100vh - 400px);min-height:260px;background:linear-gradient(180deg,var(--bg2),var(--bg));background-image:radial-gradient(color-mix(in srgb,var(--ink) 6%,transparent) 1px,transparent 1.5px);background-size:18px 18px}
+.m{max-width:80%;padding:8px 12px 5px;border-radius:18px 18px 18px 6px;background:var(--card);border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.05);align-self:flex-end;white-space:pre-wrap;word-break:break-word;animation:pop .2s}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+.m.me{align-self:flex-start;background:linear-gradient(180deg,var(--ac),var(--acd));color:#fff;border:0;border-radius:18px 18px 6px 18px}
+@media(prefers-color-scheme:dark){.m.me{color:#08141c}}
+.m small{display:block;color:var(--gold);font-weight:700;font-size:12px}
+.m .tmk{display:block;font-size:11px;opacity:.7;text-align:left;margin-top:1px;direction:ltr}
+.dsep{align-self:center;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px 14px;font-size:12px;color:var(--mut);margin:8px 0 4px}
+.composer{display:flex;gap:8px;align-items:flex-end;padding:10px 12px;border-top:1px solid var(--line);background:var(--card)}
+.composer textarea{min-height:46px;max-height:120px;border-radius:23px;padding:11px 16px;resize:none;flex:1}
+.composer .sendb{width:46px;height:46px;border-radius:50%;padding:0;flex:none}
+.composer .sendb svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transform:scaleX(-1)}
+.quick{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 0;background:var(--card);scrollbar-width:none}
+.quick button{flex:none}
+.codebox{direction:ltr;font-size:30px;font-weight:800;letter-spacing:5px;text-align:center;user-select:all;background:var(--ac2);color:var(--ac);border-radius:16px;padding:14px;margin:8px 0;font-family:ui-monospace,Menlo,monospace}
+.empty{text-align:center;padding:34px 10px;color:var(--mut)}
+.empty b{display:block;font-size:40px}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+.hello{display:flex;align-items:center;gap:12px}
+.hello .big{font-size:44px}
+.msgs{height:calc(100vh - 520px);min-height:190px}
+.src{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.hs{margin:10px 0;padding:10px 12px;border-right:4px solid var(--gold);background:var(--gold2);border-radius:12px;font-size:15px;line-height:1.7}
+.hs b{color:var(--gold)}
+.off{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px 12px;font-size:13px}
+.pager{position:fixed;left:14px;bottom:14px;z-index:30;display:none;flex-direction:row;gap:12px}
+.pager button{width:72px;height:56px;font-size:24px;border-radius:14px}
+/* ---- e-ink mode (Boox): pure black on white, no motion, no shadows ---- */
+body.eink{--bg:#fff;--bg2:#fff;--card:#fff;--ink:#000;--mut:#222;--ac:#000;--ac2:#fff;--acd:#000;--gold:#000;--gold2:#fff;--ok:#000;--line:#000;--sh:none;font-size:19px}
+body.eink *{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;text-shadow:none!important;scroll-behavior:auto!important}
+body.eink header{background:#fff;color:#000;border:0;border-bottom:3px solid #000;border-radius:0}
+body.eink header:before{display:none}
+body.eink h1,body.eink .sub,body.eink .clocks{color:#000}
+body.eink .clocks span,body.eink .clocks #cd,body.eink .off{background:#fff;color:#000;border:1.5px solid #000}
+body.eink .card,body.eink .vs,body.eink .hl,body.eink .tip,body.eink .rs,body.eink .hs{border:2px solid #000;border-radius:8px;background:#fff}
+body.eink button,body.eink .btn{background:#fff;color:#000;border:2px solid #000;border-radius:8px}
+body.eink button.on,body.eink .chip.on,body.eink .dayn button.on,body.eink nav button.on{background:#000;color:#fff}
+body.eink nav{background:#fff;border:2px solid #000;border-radius:10px}
+body.eink nav button svg{stroke:#000}body.eink nav button.on svg{stroke:#fff}
+body.eink .m,body.eink .m.me{background:#fff;color:#000;border:2px solid #000}
+body.eink .m.me{border-width:3px}
+body.eink .chk.on{background:#000}
+body.eink .bar{background:#fff;border:2px solid #000}body.eink .bar i{background:#000}
+body.eink .vh,body.eink .ch{background:#000;color:#fff}
+body.eink .sheet{max-width:none;height:100vh;max-height:100vh;border-radius:0;padding:14px 18px 120px}
+body.eink .read{line-height:2.1;font-weight:500;letter-spacing:.2px;font-size:var(--fs,24px)}
+body.eink .vt{font-weight:800}
+body.eink .pager{display:flex}
+body.eink .ov{background:#fff}
 </style>
 </head>
 <body>
 <header>
   <h1 id="ttl"><img src="icon.png" width="34" height="34" style="vertical-align:middle;border-radius:8px;margin-left:8px">מסע לרבי</h1>
   <div class="sub" id="sub"></div>
-  <div class="clocks"><span id="clIL"></span><span id="clNY"></span><span id="cd"></span></div>
+  <div class="clocks"><span id="clIL"></span><span id="clNY"></span><span id="cd"></span><span class="off" id="off"></span></div>
 </header>
 <main id="main"></main>
 <nav id="nav"></nav>
@@ -176,16 +251,19 @@ const SLOTS=(D,i)=>{const s=dayS(D.d);const dv=s.gem||defaultDaf(i);const sim=s.
  ]};
 
 /* ---------- views ---------- */
-function setHead(){const D=DAYS[CUR];$('#sub').textContent=S?('שלום, '+S.name):'';const nt=()=>{const n=new Date();const f=z=>new Intl.DateTimeFormat('he-IL',{hour:'2-digit',minute:'2-digit',timeZone:z,weekday:'short'}).format(n);$('#clIL').replaceChildren(FLAG(),' '+f('Asia/Jerusalem'));$('#clNY').textContent='🗽 '+f('America/New_York')};nt();clearInterval(window._ck);window._ck=setInterval(nt,30000);
- const t0=new Date('2026-12-10T00:00:00');const days=Math.ceil((t0-new Date())/864e5);$('#cd').textContent=days>0?'עוד '+days+' ימים ליציאה':days===0?'יוצאים היום!':'במסע ✨'}
-function nav(){const T=[['today','🌅','היום'],['lib','📖','ספרייה'],['prep','🧳','הכנות'],['chat','💬','משפחה'],['more','✨','עוד']];const n=$('#nav');n.replaceChildren(...T.map(([k,i,t])=>h('button',{class:TAB===k?'on':'',onclick:()=>{TAB=k;render()}},h('b',{},i),t)))}
+function netBadge(){const e=$('#off');if(e)e.textContent=navigator.onLine?'🌐 מחובר':'✈️ מצב לא מקוון – הכל זמין'}window.addEventListener('online',netBadge);window.addEventListener('offline',netBadge);
+function setHead(){netBadge();const D=DAYS[CUR];$('#sub').textContent=S?('שלום, '+S.name):'';const nt=()=>{const n=new Date();const f=z=>new Intl.DateTimeFormat('he-IL',{hour:'2-digit',minute:'2-digit',timeZone:z,weekday:'short'}).format(n);$('#clIL').replaceChildren(FLAG(),' '+f('Asia/Jerusalem'));$('#clNY').textContent='🗽 '+f('America/New_York')};nt();clearInterval(window._ck);window._ck=setInterval(nt,30000);
+ const t0=new Date('2026-12-10T00:00:00');const days=Math.ceil((t0-new Date())/864e5);$('#cd').textContent=days>1?(days===2?'עוד יומיים ליציאה':'עוד '+days+' ימים ליציאה'):days===1?'יוצאים מחר! ✈️':days===0?'יוצאים היום!':'במסע ✨'}
+const ICO={today:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',lib:'<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h6"/></svg>',prep:'<svg viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="14" rx="3"/><path d="M9 7V5a3 3 0 0 1 6 0v2M9 12h6"/></svg>',chat:'<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg>',more:'<svg viewBox="0 0 24 24"><path d="M12 3l2.1 5.4 5.9.4-4.5 3.8 1.4 5.7L12 15.2 7.1 18.3l1.4-5.7L4 8.8l5.9-.4z"/></svg>'};
+function nav(){const T=[['today','היום'],['lib','ספרייה'],['prep','הכנות'],['chat','משפחה'],['more','עוד']];const n=$('#nav');n.replaceChildren(...T.map(([k,t])=>{const b=h('button',{class:TAB===k?'on':'',onclick:()=>{TAB=k;render()}},t);b.insertAdjacentHTML('afterbegin',ICO[k]);return b}))}
 function render(){if(!S){return loginView()}setHead();nav();const m=$('#main');m.replaceChildren();({today:todayView,lib:libView,prep:prepView,chat:chatView,more:moreView}[TAB])(m);window.scrollTo(0,0)}
 
-function loginView(){const m=$('#main');$('#nav').replaceChildren();m.replaceChildren(h('div',{class:'card'},h('h2',{},'ברוך הבא 👋'),h('p',{},'פתח חשבון אישי במכשיר הזה. הנתונים נשמרים על שמך.'),h('input',{id:'ln',placeholder:'שם מלא'}),h('div',{style:'height:8px'}),h('input',{id:'li',inputmode:'numeric',placeholder:'מספר תעודת זהות',maxlength:9}),h('p',{class:'mut'},'תעודת הזהות משמשת רק כמפתח פתיחת החשבון – היא לא נשמרת ולא נשלחת לשום מקום (נשמר רק סימון מוצפן).'),h('button',{onclick:async()=>{const n=$('#ln').value.trim(),i=$('#li').value.replace(/\D/g,'');if(!n||i.length<5)return toast('נא להזין שם ותעודת זהות');ACC=await sha(i);const ex=ls.get('wl_s_'+ACC,null);S=ex||defaultState();S.name=ex?(ex.name||n):n;ls.set('wl_acc',ACC);const all=ls.get('wl_all',{});all[ACC]=S.name;ls.set('wl_all',all);save();pickDay();initCloud();render()}},'כניסה / פתיחת חשבון'),(()=>{const all=ls.get('wl_all',{});const ks=Object.keys(all);return ks.length?h('p',{class:'mut'},'חשבונות במכשיר: '+Object.values(all).join(', ')+' (כדי להיכנס שוב – הזן שוב את התעודה).'):null})()))}
+function loginView(){const m=$('#main');$('#nav').replaceChildren();m.replaceChildren(h('div',{class:'card'},h('div',{class:'hello'},h('span',{class:'big'},'✈️'),h('h2',{style:'margin:0'},'ברוך הבא למסע לרבי')),h('p',{},'פתח חשבון אישי במכשיר הזה. הנתונים נשמרים על שמך.'),h('input',{id:'ln',placeholder:'שם מלא'}),h('div',{style:'height:8px'}),h('input',{id:'li',inputmode:'numeric',placeholder:'מספר תעודת זהות',maxlength:9}),h('p',{class:'mut'},'תעודת הזהות משמשת רק כמפתח פתיחת החשבון – היא לא נשמרת ולא נשלחת לשום מקום (נשמר רק סימון מוצפן).'),h('button',{onclick:async()=>{const n=$('#ln').value.trim(),i=$('#li').value.replace(/\D/g,'');if(!n||i.length<5)return toast('נא להזין שם ותעודת זהות');ACC=await sha(i);const ex=ls.get('wl_s_'+ACC,null);S=ex||defaultState();S.name=ex?(ex.name||n):n;ls.set('wl_acc',ACC);const all=ls.get('wl_all',{});all[ACC]=S.name;ls.set('wl_all',all);save();pickDay();initCloud();render()}},'כניסה / פתיחת חשבון'),(()=>{const all=ls.get('wl_all',{});const ks=Object.keys(all);return ks.length?h('p',{class:'mut'},'חשבונות במכשיר: '+Object.values(all).join(', ')+' (כדי להיכנס שוב – הזן שוב את התעודה).'):null})()))}
 function pickDay(){const t=ymd(new Date());const i=dayIdx(t);CUR=i>=0?i:(t>DAYS[DAYS.length-1].d?DAYS.length-1:0)}
-function toast(t){const e=h('div',{style:'position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:#27363d;color:#fff;padding:8px 16px;border-radius:20px;z-index:50;font-size:15px'},t);document.body.append(e);setTimeout(()=>e.remove(),2200)}
+function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const e=h('div',{class:'toast'},t);document.body.append(e);setTimeout(()=>e.remove(),2400)}
 function closeOv(){$('#ovr').replaceChildren()}
-function sheet(...c){const o=h('div',{class:'ov',onclick:e=>{if(e.target===o)closeOv()}},h('div',{class:'sheet'},...c));$('#ovr').replaceChildren(o)}
+function setEink(v){ls.set('wl_eink',v?1:0);document.body.classList.toggle('eink',!!v)}
+function sheet(...c){const sh=h('div',{class:'sheet'},...c);const o=h('div',{class:'ov',onclick:e=>{if(e.target===o)closeOv()}},sh);const pg=h('div',{class:'pager'},h('button',{onclick:()=>sh.scrollBy(0,-sh.clientHeight*0.88),'aria-label':'למעלה'},'▲'),h('button',{onclick:()=>sh.scrollBy(0,sh.clientHeight*0.88),'aria-label':'למטה'},'▼'));o.append(pg);$('#ovr').replaceChildren(o)}
 
 function todayView(m){const D=DAYS[CUR];const st=dayS(D.d);const slots=SLOTS(D,CUR);
  // day strip
@@ -383,28 +461,50 @@ function pairScreen(m,first){const nm=h('input',{placeholder:'שם איש הקש
   h('p',{class:'mut'},'אחרי היצירה תקבל קוד – שלח אותו לאבא (בהודעה/טלפון). הוא יכניס אותו פעם אחת אצלו.'),
   h('hr',{style:'border:0;border-top:1px dashed var(--line);margin:12px 0'}),h('b',{},'2. מישהו שלח לי קוד:'),h('div',{style:'height:6px'}),cd,h('div',{style:'height:6px'}),h('input',{id:'cn2',placeholder:'איך לקרוא לו אצלי (למשל: שני)'}),
   h('button',{style:'margin-top:8px',onclick:()=>{const v=cd.value.trim().toLowerCase().replace(/[^a-z0-9]/g,'');if(v.length<6)return toast('קוד קצר מדי');if(S.chats.some(c=>c.code===v))return toast('כבר מחובר');S.chats.push({name:$('#cn2').value.trim()||'איש קשר',code:v});S.chatCur=S.chats.length-1;save();render()}},'התחבר')))}
+const SENDI='<svg viewBox="0 0 24 24"><path d="M3 11.5 21 3l-8.5 18-2.2-7.3z"/></svg>';
+function shareCode(cur){const t='הצטרף אליי לצ׳אט הפרטי באפליקציית ״מסע לרבי״. בלשונית ״משפחה״ ← ״＋״ ← הדבק את קוד החיבור: '+cur.code;if(navigator.share){navigator.share({text:t}).catch(()=>{})}else if(navigator.clipboard){navigator.clipboard.writeText(t).then(()=>toast('ההזמנה הועתקה'))}else toast(cur.code)}
 function chatView(m){chats();if(chatUnsub){try{chatUnsub()}catch(e){}chatUnsub=null}
  if(!S.chats.length||window._addChat){window._addChat=false;return pairScreen(m,!S.chats.length)}
  const cur=S.chats[Math.min(S.chatCur||0,S.chats.length-1)],code=cur.code;
- const tabs=h('div',{class:'chips',style:'margin:0 0 8px'},S.chats.map((c,i)=>h('span',{class:'chip'+(c===cur?' on':''),onclick:()=>{S.chatCur=i;save();render()}},c.name)),h('span',{class:'chip',onclick:()=>{window._addChat=true;render()}},'＋'));
- const box=h('div',{class:'msgs',id:'msgs',style:'max-height:none;height:calc(100vh - 330px);min-height:240px;background:#efe8da;border-radius:12px;padding:8px'});
- const inp=h('textarea',{id:'cin',rows:'1',style:'min-height:42px;flex:1',placeholder:'כתוב הודעה…',onkeydown:e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();go()}}});
- const go=()=>{const v=inp.value.trim();if(v){send(v);inp.value=''}};
- m.append(h('div',{class:'card'},tabs,h('div',{class:'row',style:'margin-bottom:6px'},h('b',{class:'sp'},'💬 '+cur.name),h('button',{class:'s g',onclick:()=>sheet(h('h2',{},'הגדרות שיחה'),h('p',{class:'mut'},'קוד החיבור (לשיתוף פעם אחת):'),h('div',{style:'direction:ltr;font-size:22px;font-weight:700;user-select:all;text-align:center'},code),h('div',{style:'height:8px'}),h('input',{id:'rn',value:cur.name}),h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'s',onclick:()=>{cur.name=$('#rn').value.trim()||cur.name;save();closeOv();render()}},'שמור שם'),h('button',{class:'s d',onclick:()=>{S.chats.splice(S.chats.indexOf(cur),1);S.chatCur=0;save();closeOv();render()}},'נתק שיחה'),h('button',{class:'s g',onclick:closeOv},'סגור')))},'⚙')),
-  box,h('div',{class:'row',style:'margin-top:8px;align-items:flex-end'},inp,h('button',{onclick:go,style:'height:42px'},'שלח')),
-  h('div',{class:'row',style:'margin-top:6px'},[['☀️ בוקר טוב','בוקר טוב! קמתי, מתחיל את היום ♥'],['✈️ הגעתי בשלום','ב״ה הגעתי בשלום!'],['🌙 לילה טוב','לילה טוב, סיימתי את היום ב״ה']].map(([l,t])=>h('button',{class:'s g',onclick:()=>send(t)},l)))));
+ const tabs=S.chats.length>1?h('div',{class:'ctabs'},S.chats.map((c,i)=>h('span',{class:'chip'+(c===cur?' on':''),onclick:()=>{S.chatCur=i;save();render()}},c.name))):null;
+ const box=h('div',{class:'msgs',id:'msgs'});
+ const inp=h('textarea',{id:'cin',rows:'1',placeholder:'כתוב הודעה…',oninput:e=>{e.target.style.height='auto';e.target.style.height=Math.min(120,e.target.scrollHeight)+'px'},onkeydown:e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();go()}}});
+ const go=()=>{const v=inp.value.trim();if(v){send(v);inp.value='';inp.style.height='auto'}};
+ const stl=h('span',{class:'chst',id:'chst'},h('i'),'מתחבר…');
+ const settings=()=>sheet(h('h2',{},'הגדרות שיחה'),h('p',{class:'mut'},'קוד החיבור. שולחים אותו פעם אחת ל־'+cur.name+' והוא מכניס אותו אצלו (＋ בלשונית משפחה). השיחה מוצפנת מקצה לקצה.'),h('div',{class:'codebox'},code),h('button',{style:'width:100%',onclick:()=>shareCode(cur)},'שלח הזמנה'),h('hr'),h('input',{id:'rn',value:cur.name}),h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'s',onclick:()=>{cur.name=$('#rn').value.trim()||cur.name;save();closeOv();render()}},'שמור שם'),h('button',{class:'s d',onclick:()=>{S.chats.splice(S.chats.indexOf(cur),1);S.chatCur=0;save();closeOv();render()}},'נתק שיחה'),h('button',{class:'s g',onclick:closeOv},'סגור')));
+ const quick=h('div',{class:'quick'},[['☀️ בוקר טוב','בוקר טוב! קמתי, מתחיל את היום ♥'],['✈️ הגעתי בשלום','ב״ה הגעתי בשלום!'],['🕍 הייתי ב־770','הייתי ב־770, ב״ה'],['🌙 לילה טוב','לילה טוב, סיימתי את היום ב״ה']].map(([l,t])=>h('button',{class:'s g',onclick:()=>send(t)},l)));
+ m.append(h('div',{class:'card chatcard'},h('div',{class:'chhead'},h('div',{class:'av'},(cur.name||'?').trim()[0]),h('div',{class:'sp'},h('div',{class:'chname'},cur.name),stl),h('button',{class:'s g',onclick:()=>shareCode(cur)},'הזמן'),h('button',{class:'s g',onclick:settings,'aria-label':'הגדרות'},'⚙')),tabs,box,quick,h('div',{class:'composer'},inp,h('button',{class:'sendb',onclick:go,'aria-label':'שלח'}))));
+ m.querySelector('.sendb').insertAdjacentHTML('afterbegin',SENDI);
+ if(!tabs)m.querySelector('.chhead').insertAdjacentElement('afterend',h('div',{class:'ctabs',style:'padding-bottom:0'},h('span',{class:'chip',onclick:()=>{window._addChat=true;render()}},'＋ איש קשר נוסף')));else tabs.append(h('span',{class:'chip',onclick:()=>{window._addChat=true;render()}},'＋'));
  if(window._draft){inp.value=window._draft;window._draft=null}
  let first=true;
- chatUnsub=null;const conn=CHAT.open(code,(arr,st)=>{const b=$('#msgs');if(!b)return;const near=b.scrollHeight-b.scrollTop-b.clientHeight<80||first;let last='';const nodes=[];
-  if(st!=='online')nodes.push(h('div',{class:'mut',style:'text-align:center;font-size:12px'},st==='nocrypto'?'הדפדפן לא תומך בצ׳אט מוצפן':'אין חיבור לאינטרנט כרגע – הודעות יישלחו כשיחזור'));
-  arr.forEach(x=>{const d=new Date(x.t),dk=d.toLocaleDateString('he-IL-u-ca-hebrew',{weekday:'long',day:'numeric',month:'long'});if(dk!==last){last=dk;nodes.push(h('div',{style:'align-self:center;background:#fff9;border-radius:10px;padding:1px 12px;font-size:12px;color:var(--mut)'},dk))}
-   const me=x.u===CHAT.dev();nodes.push(h('div',{class:'m'+(me?' me':''),style:'white-space:pre-wrap;'+(me?'background:#d9fdd3':'')},me?null:h('small',{},x.n||''),String(x.x||''),h('small',{style:'text-align:left'},d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})+(me?(x.p?' ⏳':' ✓'):''))))});
-  if(!arr.length)nodes.push(h('div',{class:'mut',style:'text-align:center;padding:24px'},'עדיין אין הודעות. כתוב ״שלום״ 👋'));
+ const conn=CHAT.open(code,(arr,st)=>{const b=$('#msgs');if(!b)return;const cs=$('#chst');if(cs){cs.className='chst'+(st==='online'?' on':'');cs.lastChild.textContent=st==='online'?'מחובר':st==='nocrypto'?'אין תמיכה בהצפנה':'ממתין לחיבור…'}
+  const near=b.scrollHeight-b.scrollTop-b.clientHeight<90||first;let last='';const nodes=[];
+  arr.forEach(x=>{const d=new Date(x.t),dk=d.toLocaleDateString('he-IL-u-ca-hebrew',{weekday:'long',day:'numeric',month:'long'});if(dk!==last){last=dk;nodes.push(h('div',{class:'dsep'},dk))}
+   const me=x.u===CHAT.dev();nodes.push(h('div',{class:'m'+(me?' me':'')},me?null:h('small',{},x.n||''),String(x.x||''),h('span',{class:'tmk'},d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})+(me?(x.p?'  ⏳':'  ✓'):''))))});
+  if(!arr.length)nodes.push(h('div',{class:'empty'},h('b',{},'💬'),'עדיין אין הודעות.',h('br'),'כתוב ״שלום״ 👋'));
   b.replaceChildren(...nodes);if(near)b.scrollTop=b.scrollHeight;first=false});
  chatUnsub=()=>conn.close();window._conn=conn}
 async function send(text){chats();const cur=S.chats[S.chatCur||0];if(!cur||!window._conn)return;const ok=await window._conn.send(S.name||'',text);if(!ok)toast('אין חיבור – ההודעה תישלח כשיחזור האינטרנט')}
 
-function moreView(m){
+function chassidusCard(){const L=(u,t)=>h('a',{class:'btn s g',href:u,target:'_blank',rel:'noopener'},t);
+ const sec=(t,...c)=>h('div',{class:'hs'},h('b',{},t),h('div',{},...c));
+ return h('div',{class:'card'},h('h2',{},'🕯️ חסידות ומנהגים לנוסע לרבי'),h('div',{class:'mut'},'תמצית מקורות מוכרים. לשאלות הלכה ומנהג – מזכירות/משפיע/רב. הקישורים דורשים אינטרנט (ב־770 יש ויפי).'),
+  sec('למה נוסעים','מנהג הנסיעה לרבי קדום עוד מזמן הבעל שם טוב, וכינה אותו אדמו״ר הריי״צ ״חק בתוככי החסידים״. מטרתה לחזק את הקשר הנפשי והפנימי של החסיד אל הרבי. החסידים מתייחסים אליה כמצוות עליה לרגל ומשתדלים להגיע לפחות פעם בשנה. וכך אמר הרבי: ״כאשר חסיד בא אל רבו – נעשה אצלו תכלית הביטול דמציאותו הקודמת, ונעשה בזה מציאות חדשה״. ',h('div',{class:'src'},L('https://chabadpedia.co.il/index.php/%D7%A0%D7%A1%D7%99%D7%A2%D7%94_%D7%9C%D7%A8%D7%91%D7%99','חב״דפדיה – נסיעה לרבי'))),
+  sec('לפני היציאה','בהיתר מרב מורה הוראה (נסיעה מארץ הקודש לחו״ל), ובתמימים – ברשות הנהלת הישיבה. מנהג חסידים: לפני הנסיעה עורכים סעודה, רוקדים ומנגנים את הניגון ״טייערע ברידער״. נוסעים כדי להתחזק – ולא רק ״כשיש צרה״ (כלשון אדמו״ר הריי״צ על ״צרות־חסידים״).',h('div',{class:'src'},L('https://lishka.net/?p=2807','הלכות והליכות – נסיעה לרבי'),L('https://zitut.chabadpedia.com/index.php?title=%D7%A0%D7%A1%D7%99%D7%A2%D7%94_%D7%9C%D7%A8%D7%91%D7%99','חב״דציטוט'))),
+  sec('ניגונים','ניגון הכנה – מיוחס לרבי הרש״ב, ומקובל כניגון ״ההכנה״ לניגון ארבע בבות. ארבע בבות – ניגון שהלחין אדמו״ר הזקן, בעל התניא, ובו ארבע בבות כנגד ארבעת העולמות. בטיסה אפשר ללמוד את המנגינות באוזניות.',h('div',{class:'src'},L('https://chabadpedia.com/Niggun_Hachana_L%27Daled_Bavos','ניגון הכנה'),L('https://www.chabad.org/library/article_cdo/aid/480435/jewish/Melody-of-Four-Stanzas.htm','ארבע בבות'))),
+  sec('ה׳ טבת – היום של הספרים','ביום ה׳ טבת תשמ״ז (1987) פסק בית משפט פדרלי בברוקלין שספריית אגודת חסידי חב״ד, שליקט אדמו״ר הריי״צ, שייכת לכלל חסידי חב״ד ולא ליחיד – ״דידן נצח״. מנהג היום: לשמוח, ללמוד מהספרים, ולקנות ספרים חדשים להוספה בספרייה. השנה (תשפ״ז) – 40 שנה. מתאים מאוד לאפליקציית הספרים שלך 📚',h('div',{class:'src'},L('https://www.chabad.org/therebbe/article_cdo/aid/456251/jewish/Tevet-5-Books-With-Souls.htm','Chabad.org – ניצחון הספרים'),L('https://www.chabad.org/therebbe/article_cdo/aid/4602778/jewish/A-Festival-of-Jewish-Books.htm','חג הספר'))),
+  sec('אצל הרבי','כותבים פ״נ (פדיון נפש) – יש לשם כך את לשונית ״עוד״. מקובל גם לפתוח אגרות קודש ולהתבונן בהוראה שנפתחה. תפילה במניין וברכה ב־770 וב״אוהל״ – לפי הנהוג ולפי הוראות הצוות המקומי.'))}
+
+function storiesCard(){const L=(u,t)=>h('a',{class:'btn s g',href:u,target:'_blank',rel:'noopener'},t);
+ const sec=(t,...c)=>h('div',{class:'hs'},h('b',{},t),h('div',{},...c));
+ return h('div',{class:'card'},h('h2',{},'📚 סיפורים ותורה'),h('div',{class:'mut'},'תקצירים קצרים מתוך מאמרים ב־Chabad.org. את הנוסח המלא קוראים באתר (דורש אינטרנט).'),
+  sec('״אל תקבל אותי רק בשבילי״','בשנת תרנ״ז (1897) הגיע ר׳ אברהם סנדר נמצוב ללובאוויטש, אחרי שש שנים בצבא הצאר שבהן שמר תורה וכשרות, כשהרבי הרש״ב פתח את ישיבת תומכי תמימים. הוא כבר היה נשוי בן 27, וההנהלה סירבה לקבלו. הוא פנה לרבי הרש״ב ואמר: ״אל תקבל אותי רק בשבילי – אלא בשביל נכדיי ונינַי ולכל הדורות הבאים״. הוא התקבל. בהמשך אמר לו הרבי הריי״צ: ״דו האסט געזוכט דער אמת, דו האסט געפונען דער אמת און דו לעבסט מיט דער אמת״.',h('div',{class:'src'},L('https://www.chabad.org/therebbe/article_cdo/aid/4632221/jewish/Chassidim-Want-a-Maamer.htm','הסיפור המלא'))),
+  sec('״חסידים רוצים מאמר״','בהתוועדות ביום ההילולא הראשון להסתלקות הרבי הריי״צ, אחרי כשעה של שיחות, קם אותו חסיד – כבר בן שמונים ומשהו – ואמר: ״כולם רוצים לשמוע חסידות (מאמר). שיחות זה טוב, אבל עכשיו צריך חסידות״. מאמר נאמר בדרך כלל רק על ידי רבי, ולכן כל בית הכנסת השתתק בציפייה. הסיפור מראה כמה מרכזי המאמר החסידי בהתוועדות.',h('div',{class:'src'},L('https://www.chabad.org/therebbe/article_cdo/aid/4632221/jewish/Chassidim-Want-a-Maamer.htm','הסיפור המלא'))),
+  sec('״להקשיב למה שהנרות אומרות״','בחנוכה היה הרבי הריי״צ אומר לחסידיו: ״צריך להקשיב היטב מה שהנרות אומרות״. הרבי (בשיחה): נרות חנוכה מונחות ״מחוץ לפתח ביתו״ כדי להאיר את הרשות הרבים; הן נדלקות בלילה, כשהחושך גדול. המסר: כשפוגשים חושך, לא מסתפקים בהדלקה בתוך הבית אלא יוצאים ומאירים עד שגם הרחוב מואר. וגם: ״הנרות הללו קודש״ – אסור להשתמש באורן, כדי שנתבונן בהן ולא נהנה מהן. רעיון מצוין להדלקה בניו יורק.',h('div',{class:'src'},L('https://www.chabad.org/therebbe/article_cdo/aid/149830/jewish/The-Message-of-the-Chanukah-Lights.htm','שיחת הרבי'))),
+  sec('לקוטי תורה ותורה אור','שני ספרי היסוד של אדמו״ר הזקן, בעל התניא: ״תורה אור״ ו״לקוטי תורה״ – מאמרי החסידות המרכזיים על הפרשיות, החגים ומגילות. עד היום לומדים אותם בישיבות חב״ד. ״תורה אור״ מוטמע באפליקציה (לשונית ״ספרייה״ ← חיפוש, וגם בלימוד היומי). לחנוכה ולימי הנסיעה: מומלץ ״נר מצוה – חנוכה״, ליקוט מתורת אדמו״ר הזקן.',h('div',{class:'src'},L('https://www.chabad.org/library/article_cdo/aid/2844326/jewish/Ner-Mitzvah-Chanukah.htm','נר מצוה – חנוכה'),L('https://www.chabad.org/library/article_cdo/aid/2841700/jewish/Selections-From-Torah-Or-and-Likkutei-Torah-Festivals.htm','ליקוט מתורה אור ולקוטי תורה'),L('https://www.chabad.org/search/keyword_cdo/kid/10989/jewish/Likkutei-Torah.htm','לקוטי תורה'))))}
+function einkCard(){const on=document.body.classList.contains('eink');return h('div',{class:'card'},h('h2',{},'📖 מצב קריאה'),h('div',{class:'mut'},'מצב דיו (Boox): שחור על לבן, בלי אנימציות, כפתורי עמוד ▲▼ בקריאה וגופן גדול. מופעל אוטומטית על מכשירי Boox.'),h('div',{class:'row',style:'margin-top:10px'},h('button',{class:on?'':'g',onclick:()=>{setEink(!document.body.classList.contains('eink'));render()}},on?'כבה מצב דיו':'הפעל מצב דיו'),h('span',{class:'mut'},'כל התוכן בתוך האפליקציה עובד ללא אינטרנט.')))}
+function moreView(m){m.append(chassidusCard(),storiesCard(),einkCard());
  m.append(h('div',{class:'card'},h('h2',{},'תפילת הדרך ✈️'),h('div',{class:'read',style:'--fs:19px'},TEFILAT)));
  m.append(h('div',{class:'card'},h('h2',{},'טיפים למסע'),TIPS.map(([a,b])=>h('div',{style:'margin:8px 0'},h('b',{},a+': '),b))));
  // pan
@@ -416,7 +516,7 @@ function moreView(m){
  m.append(h('div',{class:'card'},h('h2',{},'אודות'),h('div',{class:'mut'},'האפליקציה שומרת נתונים על שם החשבון שלך. בחשבון אחר (לוי חביב ואחרים) – פותחים חשבון נפרד עם שם ותעודה משלהם. כל לוח הלימוד אפשר לשנות. אפליקציה קלה: ללא ספריות חיצוניות.'),h('div',{style:'height:8px'}),h('button',{class:'s g',onclick:()=>{ls.set('wl_acc','');S=null;ACC=null;render()}},'החלפת חשבון')))}
 
 /* ---------- boot ---------- */
-(async function(){ACC=ls.get('wl_acc','');if(ACC){const s=ls.get('wl_s_'+ACC,null);if(s){S=Object.assign(defaultState(),s);pickDay()}}render();initCloud()})();
+(async function(){if(ls.get('wl_eink',0)||/onyx|boox/i.test(navigator.userAgent))document.body.classList.add('eink');ACC=ls.get('wl_acc','');if(ACC){const s=ls.get('wl_s_'+ACC,null);if(s){S=Object.assign(defaultState(),s);pickDay()}}render();initCloud()})();
 </script>
 </body>
 </html>
